@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './Login';
 import Register from './Register';
@@ -13,9 +13,24 @@ import Export from './Admin/Export';
 import ForumModeration from './Admin/ForumModeration';
 import Heatmap from './Admin/Heatmap';
 import ProtectedRoute from './ProtectedRoute';
+import API_BASE_URL from './utils/api';
 import './App.css';
 
+// ── Keep-alive ping — prevents Render free-tier cold starts ──────────────────
+// Fires immediately on load, then every 14 min (Render sleeps after 15 min idle)
+function useKeepAlive() {
+  useEffect(() => {
+    const ping = () =>
+      fetch(`${API_BASE_URL}/health`, { method: 'GET' }).catch(() => {});
+    ping();
+    const id = setInterval(ping, 14 * 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
+}
+
 function App() {
+  useKeepAlive();
+
   return (
     <Router>
       <div className="App">
