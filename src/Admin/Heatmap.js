@@ -143,6 +143,14 @@ function drawMarkers(L, layer, reports) {
           noise complaint${count > 1 ? 's' : ''}.
         </div>
         ${chips ? `<div class="hm-popup-levels">${chips}</div>` : ''}
+        <a
+          href="https://www.google.com/maps?q=${lat},${lon}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hm-popup-gmaps-btn"
+        >
+          🗺️ Open in Google Maps
+        </a>
       </div>`;
 
     const marker = L.marker([lat, lon], { icon })
