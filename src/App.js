@@ -12,6 +12,7 @@ import Notification from './Admin/Notification';
 import Export from './Admin/Export';
 import ForumModeration from './Admin/ForumModeration';
 import Heatmap from './Admin/Heatmap';
+import DeviceManagement from './Admin/DeviceManagement';
 import ProtectedRoute from './ProtectedRoute';
 import API_BASE_URL from './utils/api';
 import './App.css';
@@ -136,6 +137,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <Heatmap />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/devices"
+            element={
+              <ProtectedRoute>
+                <DeviceManagement />
               </ProtectedRoute>
             }
           />
