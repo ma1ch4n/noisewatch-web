@@ -1116,6 +1116,10 @@ const playAudio = async (audioUri, reportId) => {
                         {report.distanceCategory && <span className="report-chip distance">📍 {report.distanceCategory}</span>}
                         {report.isReportable && <span className="report-chip reportable">⚡ Reportable</span>}
                         {report.city && <span className="report-chip city">🏙️ {report.city}</span>}
+                        {report.source === 'hardware'
+                          ? <span className="report-chip source-hardware">🤖 Hardware</span>
+                          : <span className="report-chip source-mobile">📱 Mobile</span>
+                        }
                       </div>
                     </div>
                   </div>
