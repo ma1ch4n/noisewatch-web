@@ -9,16 +9,16 @@ function loadLeaflet() {
     if (window.L) { resolve(window.L); return; }
     if (!document.getElementById('leaflet-css')) {
       const link = document.createElement('link');
-      link.id   = 'leaflet-css';
-      link.rel  = 'stylesheet';
+      link.id = 'leaflet-css';
+      link.rel = 'stylesheet';
       link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
       document.head.appendChild(link);
     }
     if (!document.getElementById('leaflet-js')) {
       const script = document.createElement('script');
-      script.id    = 'leaflet-js';
-      script.src   = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.onload  = () => resolve(window.L);
+      script.id = 'leaflet-js';
+      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.onload = () => resolve(window.L);
       script.onerror = () => reject(new Error('Failed to load Leaflet'));
       document.head.appendChild(script);
     } else {
@@ -39,11 +39,11 @@ function formatRelative(date) {
   if (!date) return 'Never';
   const diff = Date.now() - new Date(date).getTime();
   const s = Math.floor(diff / 1000);
-  if (s < 60)  return `${s}s ago`;
+  if (s < 60) return `${s}s ago`;
   const m = Math.floor(s / 60);
-  if (m < 60)  return `${m}m ago`;
+  if (m < 60) return `${m}m ago`;
   const h = Math.floor(m / 60);
-  if (h < 24)  return `${h}h ago`;
+  if (h < 24) return `${h}h ago`;
   return `${Math.floor(h / 24)}d ago`;
 }
 
@@ -56,27 +56,27 @@ function getNoiseLevelColor(dB) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function DeviceManagement() {
-  const [drawerVisible, setDrawerVisible]       = useState(false);
-  const [devices, setDevices]                   = useState([]);
-  const [loading, setLoading]                   = useState(true);
-  const [error, setError]                       = useState(null);
-  const [mapReady, setMapReady]                 = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [mapReady, setMapReady] = useState(false);
 
   // Register modal
-  const [showRegister, setShowRegister]         = useState(false);
-  const [regForm, setRegForm]                   = useState({ deviceId: '', name: '', description: '', decibelThreshold: '70' });
-  const [registering, setRegistering]           = useState(false);
-  const [newApiKey, setNewApiKey]               = useState(null); // shown once after register
+  const [showRegister, setShowRegister] = useState(false);
+  const [regForm, setRegForm] = useState({ deviceId: '', name: '', description: '', decibelThreshold: '70' });
+  const [registering, setRegistering] = useState(false);
+  const [newApiKey, setNewApiKey] = useState(null); // shown once after register
 
   // Threshold editing
   const [editingThreshold, setEditingThreshold] = useState(null); // deviceId being edited
-  const [thresholdValue, setThresholdValue]     = useState('');
-  const [savingThreshold, setSavingThreshold]   = useState(false);
+  const [thresholdValue, setThresholdValue] = useState('');
+  const [savingThreshold, setSavingThreshold] = useState(false);
 
   // Deactivate confirm
   const [confirmDeactivate, setConfirmDeactivate] = useState(null); // device object
 
-  const mapRef      = useRef(null);
+  const mapRef = useRef(null);
   const mapInstance = useRef(null);
   const markersLayer = useRef(null);
 
@@ -115,7 +115,7 @@ export default function DeviceManagement() {
         maxZoom: 19,
       }).addTo(map);
 
-      mapInstance.current  = map;
+      mapInstance.current = map;
       markersLayer.current = L.layerGroup().addTo(map);
       setMapReady(true);
     }).catch(console.error);
@@ -124,7 +124,7 @@ export default function DeviceManagement() {
       destroyed = true;
       if (mapInstance.current) {
         mapInstance.current.remove();
-        mapInstance.current  = null;
+        mapInstance.current = null;
         markersLayer.current = null;
         setMapReady(false);
       }
@@ -141,9 +141,9 @@ export default function DeviceManagement() {
 
     positioned.forEach(device => {
       const { latitude: lat, longitude: lng } = device.location;
-      const online  = isOnline(device.lastSeen);
-      const color   = online ? '#2E7D32' : '#9E9E9E';
-      const label   = device.name.slice(0, 2).toUpperCase();
+      const online = isOnline(device.lastSeen);
+      const color = online ? '#2E7D32' : '#9E9E9E';
+      const label = device.name.slice(0, 2).toUpperCase();
 
       const icon = L.divIcon({
         className: '',
@@ -153,8 +153,8 @@ export default function DeviceManagement() {
                  </div>
                  <div class="dm-pin-tip" style="border-top-color:${color}"></div>
                </div>`,
-        iconSize:    [36, 48],
-        iconAnchor:  [18, 48],
+        iconSize: [36, 48],
+        iconAnchor: [18, 48],
         popupAnchor: [0, -50],
       });
 
@@ -194,9 +194,9 @@ export default function DeviceManagement() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          deviceId:         regForm.deviceId.trim(),
-          name:             regForm.name.trim(),
-          description:      regForm.description.trim(),
+          deviceId: regForm.deviceId.trim(),
+          name: regForm.name.trim(),
+          description: regForm.description.trim(),
           decibelThreshold: parseInt(regForm.decibelThreshold, 10) || 70,
         }),
       });
@@ -274,7 +274,7 @@ export default function DeviceManagement() {
             <span className="material-icons dm-header-icon">devices</span>
             <div>
               <h1 className="dm-title">Device Management</h1>
-              <p className="dm-subtitle">Hardware noise monitoring nodes</p>
+              <p className="dm-subtitle">Hardware Noise Monitoring Nodes</p>
             </div>
           </div>
           <button className="dm-register-btn" onClick={() => { setShowRegister(true); setNewApiKey(null); }}>
@@ -391,8 +391,8 @@ export default function DeviceManagement() {
                 </thead>
                 <tbody>
                   {devices.map(device => {
-                    const online  = isOnline(device.lastSeen);
-                    const hasGPS  = !!(device.location && device.location.latitude);
+                    const online = isOnline(device.lastSeen);
+                    const hasGPS = !!(device.location && device.location.latitude);
                     const isEditing = editingThreshold === device.deviceId;
 
                     return (
