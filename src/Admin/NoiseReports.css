@@ -1812,6 +1812,8 @@ video:-ms-fullscreen {
 .report-chip.distance { background: rgba(76,175,80,0.12); color: #2E7D32; }
 .report-chip.reportable { background: rgba(244,67,54,0.12); color: #C62828; }
 .report-chip.city { background: rgba(103,58,183,0.1); color: #4527A0; }
+.report-chip.source-hardware { background: rgba(230,81,0,0.12); color: #BF360C; }
+.report-chip.source-mobile   { background: rgba(21,101,192,0.1); color: #0D47A1; }
 .file-count-badge { display: inline-flex; align-items: center; justify-content: center; background: #8B4513; color: white; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; font-weight: 700; margin-left: 2px; vertical-align: top; }
 /* ========== AI SECTION ========== */
 .ai-section { background: linear-gradient(135deg, #f8f4ff, #f0e8ff); border-left: 3px solid #9C27B0; border-radius: 8px; padding: 10px; }
