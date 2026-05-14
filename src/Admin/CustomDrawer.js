@@ -217,6 +217,7 @@ const CustomDrawer = ({ onClose, isOpen = true }) => {
     { id: '5', title: 'Export Reports',        icon: 'download',    route: '/admin/export'      },
     { id: '6', title: 'Notifications & Alerts',icon: 'warning',     route: '/admin/notification'},
     { id: '7', title: 'Forum Moderation',      icon: 'forum',       route: '/admin/forum'       },
+    { id: '8', title: 'Devices',               icon: 'devices',     route: '/admin/devices'     },
   ];
 
   const bottomItems = [
