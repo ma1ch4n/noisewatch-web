@@ -417,6 +417,50 @@
 .dm-slider-val { font-size: 18px; font-weight: 700; min-width: 60px; text-align: right; }
 
 /* ── API key reveal ────────────────────────────────────────────────────────── */
+/* ── Live dB Monitor ─────────────────────────────────────────────────────── */
+.dm-cell-db { min-width: 140px; }
+
+.dm-db-monitor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dm-db-bar-wrap {
+  flex: 1;
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.dm-db-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease, background 0.6s ease;
+}
+
+.dm-db-value {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  min-width: 52px;
+  text-align: right;
+}
+
+.dm-db-alert {
+  font-size: 14px;
+  color: #D32F2F;
+  animation: dm-blink 1s step-start infinite;
+}
+
+@keyframes dm-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── API Key warning ───────────────────────────────────────────────────────── */
 .dm-apikey-warn {
   display: flex;
   align-items: flex-start;

@@ -100,7 +100,19 @@ export default function DeviceManagement() {
     }
   }, [token]);
 
-  useEffect(() => { fetchDevices(); }, [fetchDevices]);
+  useEffect(() => {
+    fetchDevices();
+    // Auto-refresh every 10 seconds for live dB monitoring
+    const interval = setInterval(() => {
+      fetch(`${API_BASE_URL}/devices/all`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => { if (data) setDevices(data.devices || []); })
+        .catch(() => {});
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [fetchDevices, token]);
 
   // ── Init Leaflet map ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -383,6 +395,7 @@ export default function DeviceManagement() {
                   <tr>
                     <th>Device</th>
                     <th>Status</th>
+                    <th>Live dB</th>
                     <th>Last Seen</th>
                     <th>GPS</th>
                     <th>Threshold</th>
@@ -411,6 +424,32 @@ export default function DeviceManagement() {
                           </span>
                           {!device.isActive && (
                             <span className="dm-badge dm-badge-inactive">Deactivated</span>
+                          )}
+                        </td>
+                        <td className="dm-cell-db">
+                          {device.currentDb != null ? (
+                            <div className="dm-db-monitor">
+                              <div className="dm-db-bar-wrap">
+                                <div
+                                  className="dm-db-bar"
+                                  style={{
+                                    width: `${Math.min(100, (device.currentDb / 120) * 100)}%`,
+                                    background: getNoiseLevelColor(device.currentDb),
+                                  }}
+                                />
+                              </div>
+                              <span
+                                className="dm-db-value"
+                                style={{ color: getNoiseLevelColor(device.currentDb) }}
+                              >
+                                {device.currentDb.toFixed(1)} dB
+                              </span>
+                              {device.currentDb >= (device.decibelThreshold || 70) && (
+                                <span className="dm-db-alert" title="Above threshold!">&#x26A0;</span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="dm-badge dm-badge-nogps">No data</span>
                           )}
                         </td>
                         <td className="dm-cell-time">{formatRelative(device.lastSeen)}</td>
