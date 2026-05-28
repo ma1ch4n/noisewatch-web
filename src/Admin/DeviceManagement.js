@@ -109,7 +109,7 @@ export default function DeviceManagement() {
       })
         .then(r => r.ok ? r.json() : null)
         .then(data => { if (data) setDevices(data.devices || []); })
-        .catch(() => {});
+        .catch(() => { });
     }, 10000);
     return () => clearInterval(interval);
   }, [fetchDevices, token]);
@@ -280,17 +280,17 @@ export default function DeviceManagement() {
       <div className="dm-header">
         <div className="dm-header-inner">
           <button className="dm-icon-btn" onClick={() => setDrawerVisible(true)} aria-label="Menu">
-            <span className="material-icons">menu</span>
+            <span className="material-icons">Menu</span>
           </button>
           <div className="dm-header-title">
             <span className="material-icons dm-header-icon">devices</span>
             <div>
               <h1 className="dm-title">Device Management</h1>
-              <p className="dm-subtitle">Hardware Noise Monitoring Nodes</p>
+              <p className="dm-subtitle">Hardware Noise Monitoring Device</p>
             </div>
           </div>
           <button className="dm-register-btn" onClick={() => { setShowRegister(true); setNewApiKey(null); }}>
-            <span className="material-icons">add</span>
+            <span className="material-icons">Add</span>
             Register Device
           </button>
         </div>
