@@ -280,7 +280,7 @@ export default function DeviceManagement() {
       <div className="dm-header">
         <div className="dm-header-inner">
           <button className="dm-icon-btn" onClick={() => setDrawerVisible(true)} aria-label="Menu">
-            <span className="material-icons">Menu</span>
+            <span className="material-icons">menu</span>
           </button>
           <div className="dm-header-title">
             <span className="material-icons dm-header-icon">devices</span>
@@ -290,7 +290,7 @@ export default function DeviceManagement() {
             </div>
           </div>
           <button className="dm-register-btn" onClick={() => { setShowRegister(true); setNewApiKey(null); }}>
-            <span className="material-icons">Add</span>
+            <span className="material-icons">add</span>
             Register Device
           </button>
         </div>
