@@ -473,7 +473,7 @@ const UserManagement = ({ setShowUserModal }) => {
     </button>
   );
 
-  const FilterModal = () => (
+  const renderFilterModal = () => (
     showFilterDropdown && (
       <div className="filter-modal-overlay" onClick={() => setShowFilterDropdown(false)}>
         <div className="filter-dropdown" onClick={(e) => e.stopPropagation()}>
@@ -516,7 +516,7 @@ const UserManagement = ({ setShowUserModal }) => {
     )
   );
 
-const SortDropdown = () => (
+const renderSortDropdown = () => (
   showSortDropdown && (
     <div className="sort-modal-overlay" onClick={() => setShowSortDropdown(false)}>
       <div className="sort-dropdown" onClick={(e) => e.stopPropagation()}>
@@ -795,7 +795,7 @@ const SortDropdown = () => (
   );
 
   // Confirmation Modal
-  const ConfirmationModal = () => {
+  const renderConfirmationModal = () => {
     if (!showConfirmModal || !selectedUser) return null;
 
     const isDeactivating = actionType === 'deactivate';
@@ -862,7 +862,7 @@ const SortDropdown = () => (
   };
 
   // User Detail Modal showing profile, paginated report history, and deactivate/activate action
-  const UserDetailModal = () => {
+  const renderUserDetailModal = () => {
     if (!selectedUserForModal) return null;
 
     const user = selectedUserForModal;
@@ -1247,10 +1247,10 @@ const SortDropdown = () => (
         </div>
       </div>
 
-      <FilterModal />
-      <SortDropdown />
-      <ConfirmationModal />
-      <UserDetailModal />
+      {renderFilterModal()}
+      {renderSortDropdown()}
+      {renderConfirmationModal()}
+      {renderUserDetailModal()}
 
       {/* Custom Drawer */}
       {drawerVisible && (
