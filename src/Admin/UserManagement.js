@@ -34,6 +34,17 @@ const UserManagement = ({ setShowUserModal }) => {
 
   const [showSortDropdown, setShowSortDropdown] = useState(false);
 
+  // User Modal & Report History state
+  const [selectedUserForModal, setSelectedUserForModal] = useState(null);
+  const [userReports, setUserReports] = useState([]);
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportsError, setReportsError] = useState(null);
+  const [reportsPage, setReportsPage] = useState(1);
+  const reportsPerPage = 5;
+  const [showDeactivatePrompt, setShowDeactivatePrompt] = useState(false);
+  const [deactivateReasonType, setDeactivateReasonType] = useState('spam'); // 'spam', 'warning', 'custom'
+  const [customDeactivateReason, setCustomDeactivateReason] = useState('');
+
   // Drawer functions
   const openDrawer = () => {
     setDrawerVisible(true);
@@ -97,10 +108,12 @@ const UserManagement = ({ setShowUserModal }) => {
           name: user.username || 'Unknown User',
           email: user.email || 'No email',
           userType: user.userType || 'user',
-          status: user.isVerified ? 'active' : 'inactive',
+          status: user.isDeactivated ? 'deactivated' : (user.isVerified ? 'active' : 'inactive'),
           profilePhoto: user.profilePhoto || null,
           createdAt: user.createdAt || new Date().toISOString(),
-          isVerified: user.isVerified || false
+          isVerified: user.isVerified || false,
+          isDeactivated: user.isDeactivated || false,
+          deactivationReason: user.deactivationReason || null
         }));
 
         console.log(`✅ Transformed ${transformedUsers.length} users`);
@@ -176,6 +189,102 @@ const UserManagement = ({ setShowUserModal }) => {
     
     const direction = sortConfig.direction === 'asc' ? '↑' : '↓';
     return `${labels[sortConfig.key] || 'Sort'} ${direction}`;
+  };
+
+  // Fetch user reports for history modal
+  const fetchUserReports = async (userId) => {
+    try {
+      setReportsLoading(true);
+      setReportsError(null);
+      const token = localStorage.getItem('userToken');
+      const response = await fetch(`${API_BASE_URL}/reports/get-user-report/${userId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (!response.ok) throw new Error('Failed to fetch user reports');
+      const data = await response.json();
+      setUserReports(data.reports || []);
+    } catch (err) {
+      setReportsError(err.message);
+      setUserReports([]);
+    } finally {
+      setReportsLoading(false);
+    }
+  };
+
+  // Deactivate a user with a specific reason
+  const deactivateUser = async (userId, reason) => {
+    try {
+      setProcessing(true);
+      const token = localStorage.getItem('userToken');
+      const response = await fetch(`${API_BASE_URL}/user/deactivate/${userId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ reason })
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Deactivation failed');
+      }
+      const data = await response.json();
+      if (data.success) {
+        setUsers(prevUsers => prevUsers.map(u => 
+          u._id === userId ? { ...u, status: 'deactivated', isDeactivated: true, deactivationReason: reason } : u
+        ));
+        if (selectedUserForModal && selectedUserForModal._id === userId) {
+          setSelectedUserForModal(prev => ({ ...prev, status: 'deactivated', isDeactivated: true, deactivationReason: reason }));
+        }
+        setShowDeactivatePrompt(false);
+        alert(`User deactivated successfully. Reason: ${reason}`);
+      }
+    } catch (err) {
+      alert(`Error deactivating user: ${err.message}`);
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Reactivate a deactivated user
+  const activateUser = async (userId) => {
+    try {
+      setProcessing(true);
+      const token = localStorage.getItem('userToken');
+      const response = await fetch(`${API_BASE_URL}/user/activate/${userId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Activation failed');
+      }
+      const data = await response.json();
+      if (data.success) {
+        setUsers(prevUsers => prevUsers.map(u => 
+          u._id === userId ? { ...u, status: 'active', isDeactivated: false, deactivationReason: null } : u
+        ));
+        if (selectedUserForModal && selectedUserForModal._id === userId) {
+          setSelectedUserForModal(prev => ({ ...prev, status: 'active', isDeactivated: false, deactivationReason: null }));
+        }
+        alert('User activated successfully.');
+      }
+    } catch (err) {
+      alert(`Error activating user: ${err.message}`);
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const openUserDetailModal = (user) => {
+    setSelectedUserForModal(user);
+    setReportsPage(1);
+    fetchUserReports(user._id);
   };
 
   // Toggle user status (activate/deactivate)
@@ -318,9 +427,9 @@ const UserManagement = ({ setShowUserModal }) => {
           return `${baseClass} badge-gray`;
       }
     } else if (type === 'status') {
-      return value === 'active'
-        ? `${baseClass} badge-green`
-        : `${baseClass} badge-orange`;
+      if (value === 'active') return `${baseClass} badge-green`;
+      if (value === 'deactivated') return `${baseClass} badge-red`;
+      return `${baseClass} badge-orange`;
     }
 
     return baseClass;
@@ -383,7 +492,7 @@ const UserManagement = ({ setShowUserModal }) => {
 
             <div className="filter-section">
               <div className="filter-section-title">Status</div>
-              {['active', 'inactive'].map(status => (
+              {['active', 'inactive', 'deactivated'].map(status => (
                 <FilterOption
                   key={status}
                   label={status}
@@ -584,7 +693,7 @@ const SortDropdown = () => (
   };
 
   const renderUserItem = (user) => (
-    <div key={user._id} className="user-row">
+    <div key={user._id} className="user-row clickable-row" onClick={() => openUserDetailModal(user)}>
       {/* Column 1: User Info */}
       <div className="user-info">
         <div className="user-avatar-container">
@@ -643,7 +752,7 @@ const SortDropdown = () => (
           {user.status === 'active' ? (
             <button
               className="action-btn deactivate-btn"
-              onClick={() => handleStatusToggle(user, 'deactivate')}
+              onClick={(e) => { e.stopPropagation(); handleStatusToggle(user, 'deactivate'); }}
               title="Deactivate User"
             >
               <span className="material-icons">block</span>
@@ -652,7 +761,7 @@ const SortDropdown = () => (
           ) : (
             <button
               className="action-btn activate-btn"
-              onClick={() => handleStatusToggle(user, 'activate')}
+              onClick={(e) => { e.stopPropagation(); handleStatusToggle(user, 'activate'); }}
               title="Activate User"
             >
               <span className="material-icons">check_circle</span>
@@ -747,6 +856,244 @@ const SortDropdown = () => (
               )}
             </button>
           </div>
+        </div>
+      </div>
+    );
+  };
+
+  // User Detail Modal showing profile, paginated report history, and deactivate/activate action
+  const UserDetailModal = () => {
+    if (!selectedUserForModal) return null;
+
+    const user = selectedUserForModal;
+    const isDeactivated = user.isDeactivated;
+
+    // Filter/pagination for report history
+    const startIndex = (reportsPage - 1) * reportsPerPage;
+    const paginatedReports = userReports.slice(startIndex, startIndex + reportsPerPage);
+    const totalPages = Math.ceil(userReports.length / reportsPerPage) || 1;
+
+    return (
+      <div className="modal-overlay" onClick={() => setSelectedUserForModal(null)}>
+        <div className="user-detail-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-header">
+            <h3 className="modal-title">User Account Details</h3>
+            <button className="modal-close" onClick={() => setSelectedUserForModal(null)}>
+              <span className="material-icons">close</span>
+            </button>
+          </div>
+
+          <div className="modal-content scrollable">
+            <div className="user-profile-summary">
+              <div className="user-avatar-large-container">
+                {user.profilePhoto ? (
+                  <img src={user.profilePhoto} alt={user.name} className="user-avatar-large" />
+                ) : (
+                  <div className="user-avatar-large-placeholder">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <div className="user-profile-details">
+                <h4>{user.name}</h4>
+                <p className="user-detail-email">
+                  <span className="material-icons">mail</span> {user.email}
+                </p>
+                <div className="user-detail-badges">
+                  <span className={getBadgeStyle('userType', user.userType)}>{user.userType}</span>
+                  <span className={getBadgeStyle('status', user.status)}>{user.status}</span>
+                </div>
+                <p className="user-detail-date">
+                  Joined: {formatDate(user.createdAt)}
+                </p>
+                {isDeactivated && (
+                  <div className="deactivation-reason-box">
+                    <span className="material-icons text-danger">warning</span>
+                    <div>
+                      <strong>Account Suspended</strong>
+                      <p>Reason: {user.deactivationReason || 'No reason provided.'}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <hr className="modal-divider" />
+
+            <div className="report-history-section">
+              <h4 className="section-subtitle">
+                <span className="material-icons">history</span> Report History ({userReports.length})
+              </h4>
+              
+              {reportsLoading ? (
+                <div className="reports-loading">
+                  <span className="spinner-small"></span> Loading report history...
+                </div>
+              ) : reportsError ? (
+                <div className="reports-error text-danger">{reportsError}</div>
+              ) : userReports.length === 0 ? (
+                <div className="reports-empty">No reports submitted by this user.</div>
+              ) : (
+                <>
+                  <div className="reports-mini-list">
+                    {paginatedReports.map((report) => {
+                      const isReportable = report.isReportable != null ? report.isReportable : ((report.aiSummary && report.aiSummary.reportableCount) || 0) > 0;
+                      return (
+                        <div key={report._id} className="report-mini-item">
+                          <div className="report-mini-header">
+                            <span className={`report-level-indicator level-${report.noiseLevel || 'green'}`}></span>
+                            <strong className="report-mini-reason">{report.reason || 'Noise Report'}</strong>
+                            <span className="report-mini-time">{formatDate(report.createdAt)}</span>
+                          </div>
+                          <div className="report-mini-body">
+                            <div className="report-mini-meta-row" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                              {report.averageDecibel && (
+                                <span className="report-mini-meta">🔊 {report.averageDecibel} dB</span>
+                              )}
+                              {isReportable ? (
+                                <span className="report-mini-badge reportable">⚡ Reportable</span>
+                              ) : (
+                                <span className="report-mini-badge not-reportable">🚫 Not Reportable</span>
+                              )}
+                            </div>
+                            {report.comment && (
+                              <p className="report-mini-comment">"{report.comment}"</p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {totalPages > 1 && (
+                    <div className="reports-pagination">
+                      <button 
+                        className="btn-pagination-arrow" 
+                        disabled={reportsPage === 1}
+                        onClick={() => setReportsPage(prev => Math.max(1, prev - 1))}
+                      >
+                        <span className="material-icons">chevron_left</span>
+                      </button>
+                      <span className="pagination-info">Page {reportsPage} of {totalPages}</span>
+                      <button 
+                        className="btn-pagination-arrow" 
+                        disabled={reportsPage === totalPages}
+                        onClick={() => setReportsPage(prev => Math.min(totalPages, prev + 1))}
+                      >
+                        <span className="material-icons">chevron_right</span>
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="modal-actions">
+            {!isDeactivated ? (
+              <button 
+                className="btn-danger" 
+                onClick={() => {
+                  setDeactivateReasonType('spam');
+                  setCustomDeactivateReason('');
+                  setShowDeactivatePrompt(true);
+                }}
+              >
+                <span className="material-icons">block</span> Deactivate User
+              </button>
+            ) : (
+              <button 
+                className="btn-success" 
+                onClick={() => activateUser(user._id)}
+                disabled={processing}
+              >
+                <span className="material-icons">check_circle</span> Reactivate User
+              </button>
+            )}
+            <button className="btn-text" onClick={() => setSelectedUserForModal(null)}>
+              Close
+            </button>
+          </div>
+
+          {/* Inner Deactivation Prompt */}
+          {showDeactivatePrompt && (
+            <div className="deactivate-prompt-overlay" onClick={() => setShowDeactivatePrompt(false)}>
+              <div className="deactivate-prompt-content" onClick={(e) => e.stopPropagation()}>
+                <h4>Deactivate User</h4>
+                <p>Select or enter a reason for suspending <strong>{user.name}</strong>:</p>
+                
+                <div className="reason-options">
+                  <label className="reason-option">
+                    <input 
+                      type="radio" 
+                      name="deactivateReason" 
+                      value="spam"
+                      checked={deactivateReasonType === 'spam'}
+                      onChange={() => setDeactivateReasonType('spam')}
+                    />
+                    <span>Spamming of reports</span>
+                  </label>
+                  
+                  <label className="reason-option">
+                    <input 
+                      type="radio" 
+                      name="deactivateReason" 
+                      value="warning"
+                      checked={deactivateReasonType === 'warning'}
+                      onChange={() => setDeactivateReasonType('warning')}
+                    />
+                    <span>Frequent warnings on the forum</span>
+                  </label>
+                  
+                  <label className="reason-option">
+                    <input 
+                      type="radio" 
+                      name="deactivateReason" 
+                      value="custom"
+                      checked={deactivateReasonType === 'custom'}
+                      onChange={() => setDeactivateReasonType('custom')}
+                    />
+                    <span>Other (Please specify)</span>
+                  </label>
+
+                  {deactivateReasonType === 'custom' && (
+                    <textarea
+                      className="custom-reason-textarea"
+                      placeholder="Enter custom deactivation reason..."
+                      value={customDeactivateReason}
+                      onChange={(e) => setCustomDeactivateReason(e.target.value)}
+                      rows={3}
+                    />
+                  )}
+                </div>
+
+                <div className="prompt-actions">
+                  <button 
+                    className="btn-text" 
+                    onClick={() => setShowDeactivatePrompt(false)}
+                    disabled={processing}
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    className="btn-danger"
+                    disabled={processing || (deactivateReasonType === 'custom' && !customDeactivateReason.trim())}
+                    onClick={() => {
+                      let reasonText = 'Spamming of reports';
+                      if (deactivateReasonType === 'warning') {
+                        reasonText = 'Frequent warnings on the forum';
+                      } else if (deactivateReasonType === 'custom') {
+                        reasonText = customDeactivateReason.trim();
+                      }
+                      deactivateUser(user._id, reasonText);
+                    }}
+                  >
+                    {processing ? 'Processing...' : 'Confirm Deactivation'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -903,6 +1250,7 @@ const SortDropdown = () => (
       <FilterModal />
       <SortDropdown />
       <ConfirmationModal />
+      <UserDetailModal />
 
       {/* Custom Drawer */}
       {drawerVisible && (

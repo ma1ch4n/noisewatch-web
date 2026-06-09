@@ -119,12 +119,16 @@ function drawMarkers(L, layer, reports) {
     });
 
     const nl = item.noiseLevels || {};
+    const deviceBadge = item.deviceCount > 0
+      ? `<span class="hm-chip device-source">📟 Device: ${item.deviceCount}</span>`
+      : '';
     const chips = [
       nl.critical ? `<span class="hm-chip critical">🔴 Critical: ${nl.critical}</span>` : '',
       nl.red       ? `<span class="hm-chip red">🚨 High: ${nl.red}</span>`               : '',
       nl.yellow    ? `<span class="hm-chip yellow">⚠️ Medium: ${nl.yellow}</span>`       : '',
       nl.green     ? `<span class="hm-chip green">🟢 Low: ${nl.green}</span>`            : '',
-    ].join('');
+      deviceBadge,
+    ].filter(Boolean).join('');
 
     const buildPopupHtml = (street, area) => `
       <div class="hm-popup">
