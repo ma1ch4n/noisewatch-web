@@ -249,9 +249,9 @@ const Profile = () => {
     if (/[A-Z]/.test(pw)) score++;
     if (/[0-9]/.test(pw)) score++;
     if (/[^A-Za-z0-9]/.test(pw)) score++;
-    if (score <= 1) return { label: 'Weak', color: '#e74c3c', width: '25%' };
-    if (score <= 2) return { label: 'Fair', color: '#f39c12', width: '50%' };
-    if (score <= 3) return { label: 'Good', color: '#3498db', width: '75%' };
+    if (score <= 1) return { label: 'WEAK', color: '#e74c3c', width: '25%' };
+    if (score <= 2) return { label: 'FAIR', color: '#f39c12', width: '50%' };
+    if (score <= 3) return { label: 'STRONG', color: '#3498db', width: '75%' };
     return { label: 'Strong', color: '#27ae60', width: '100%' };
   };
 
