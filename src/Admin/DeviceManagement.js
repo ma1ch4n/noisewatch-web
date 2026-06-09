@@ -30,9 +30,23 @@ function loadLeaflet() {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-function isOnline(lastSeen) {
+function isOnline(lastSeen, currentDbUpdated) {
   if (!lastSeen) return false;
-  return Date.now() - new Date(lastSeen).getTime() < 5 * 60 * 1000; // 5 min
+  
+  const lastSeenTime = new Date(lastSeen).getTime();
+  const timeSinceLastSeen = Date.now() - lastSeenTime;
+  
+  // Must have sent heartbeat within 60 seconds AND be sending dB readings
+  if (timeSinceLastSeen > 60 * 1000) return false; // 60 sec threshold for heartbeat
+  
+  // Also check if dB readings are coming in (within last 2 minutes)
+  if (currentDbUpdated) {
+    const dbUpdateTime = new Date(currentDbUpdated).getTime();
+    const timeSinceDbUpdate = Date.now() - dbUpdateTime;
+    if (timeSinceDbUpdate > 2 * 60 * 1000) return false; // 2 min threshold for dB readings
+  }
+  
+  return true;
 }
 
 function formatRelative(date) {
@@ -154,7 +168,7 @@ export default function DeviceManagement() {
 
     positioned.forEach(device => {
       const { latitude: lat, longitude: lng } = device.location;
-      const online = isOnline(device.lastSeen);
+      const online = isOnline(device.lastSeen, device.currentDbUpdated);
       const color = online ? '#2E7D32' : '#9E9E9E';
       const label = device.name.slice(0, 2).toUpperCase();
 
@@ -339,7 +353,7 @@ export default function DeviceManagement() {
           <div className="dm-stat-card">
             <span className="material-icons dm-stat-icon" style={{ color: '#2E7D32' }}>wifi</span>
             <div>
-              <div className="dm-stat-value">{devices.filter(d => isOnline(d.lastSeen)).length}</div>
+              <div className="dm-stat-value">{devices.filter(d => isOnline(d.lastSeen, d.currentDbUpdated)).length}</div>
               <div className="dm-stat-label">Online Now</div>
             </div>
           </div>
@@ -434,7 +448,7 @@ export default function DeviceManagement() {
                 </thead>
                 <tbody>
                   {devices.map(device => {
-                    const online = isOnline(device.lastSeen);
+                    const online = isOnline(device.lastSeen, device.currentDbUpdated);
                     const hasGPS = !!(device.location && device.location.latitude);
                     const isEditing = editingThreshold === device.deviceId;
 
