@@ -410,7 +410,7 @@ useEffect(() => {
     const responses = [];
 
     if (noiseLevel === "critical") {
-      responses.push({ status: 'action_required', text: "CRITICAL noise level detected. A barangay officer has been immediately dispatched to address this situation.", label: 'Action Required', icon: 'crisis_alert' });
+      responses.push({ status: 'action_required', text: "Critical noise level detected. A barangay officer has been immediately dispatched to address this situation.", label: 'Action Required', icon: 'crisis_alert' });
       responses.push({ status: 'monitoring', text: "Critical noise report received. Barangay is actively monitoring and coordinating response.", label: 'Monitoring', icon: 'visibility' });
       responses.push({ status: 'resolved', text: "Critical noise complaint has been resolved. Appropriate action has been taken by the barangay.", label: 'Resolved', icon: 'check_circle' });
     } else if (noiseLevel === "red") {
