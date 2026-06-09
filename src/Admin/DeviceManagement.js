@@ -75,6 +75,7 @@ export default function DeviceManagement() {
 
   // Deactivate confirm
   const [confirmDeactivate, setConfirmDeactivate] = useState(null); // device object
+  const [confirmDelete, setConfirmDelete] = useState(null); // device object for hard delete
 
   const mapRef = useRef(null);
   const mapInstance = useRef(null);
@@ -258,6 +259,35 @@ export default function DeviceManagement() {
       });
       if (!res.ok) { const d = await res.json(); alert(d.message || 'Failed'); return; }
       setConfirmDeactivate(null);
+      await fetchDevices();
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  };
+
+  // ── Activate device ───────────────────────────────────────────────────────
+  const handleActivate = async (device) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/devices/activate/${device.deviceId}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) { const d = await res.json(); alert(d.message || 'Failed'); return; }
+      await fetchDevices();
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  };
+
+  // ── Hard delete device ────────────────────────────────────────────────────
+  const handleDelete = async (device) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/devices/permanent/${device.deviceId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) { const d = await res.json(); alert(d.message || 'Failed'); return; }
+      setConfirmDelete(null);
       await fetchDevices();
     } catch (err) {
       alert('Network error: ' + err.message);
@@ -512,14 +542,43 @@ export default function DeviceManagement() {
                         </td>
                         <td>
                           <div className="dm-actions">
-                            {device.isActive && (
-                              <button
-                                className="dm-btn dm-btn-deactivate"
-                                onClick={() => setConfirmDeactivate(device)}
-                                title="Deactivate device"
-                              >
-                                <span className="material-icons" style={{ fontSize: 16 }}>block</span>
-                              </button>
+                            {device.isActive ? (
+                              <>
+                                <button
+                                  className="dm-btn dm-btn-deactivate"
+                                  onClick={() => setConfirmDeactivate(device)}
+                                  title="Deactivate device"
+                                >
+                                  <span className="material-icons" style={{ fontSize: 16 }}>block</span>
+                                </button>
+                                <button
+                                  className="dm-btn dm-btn-delete"
+                                  onClick={() => setConfirmDelete(device)}
+                                  title="Delete device"
+                                  style={{ color: '#D32F2F' }}
+                                >
+                                  <span className="material-icons" style={{ fontSize: 16 }}>delete</span>
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  className="dm-btn dm-btn-activate"
+                                  onClick={() => handleActivate(device)}
+                                  title="Activate device"
+                                  style={{ color: '#2E7D32' }}
+                                >
+                                  <span className="material-icons" style={{ fontSize: 16 }}>check_circle</span>
+                                </button>
+                                <button
+                                  className="dm-btn dm-btn-delete"
+                                  onClick={() => setConfirmDelete(device)}
+                                  title="Delete device"
+                                  style={{ color: '#D32F2F' }}
+                                >
+                                  <span className="material-icons" style={{ fontSize: 16 }}>delete</span>
+                                </button>
+                              </>
                             )}
                           </div>
                         </td>
@@ -667,6 +726,38 @@ export default function DeviceManagement() {
                 onClick={() => handleDeactivate(confirmDeactivate)}
               >
                 Deactivate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirm Modal ── */}
+      {confirmDelete && (
+        <div className="dm-modal-overlay" onClick={() => setConfirmDelete(null)}>
+          <div className="dm-modal dm-modal-sm" onClick={e => e.stopPropagation()}>
+            <div className="dm-modal-header">
+              <span className="material-icons" style={{ color: '#D32F2F' }}>delete_forever</span>
+              Delete Device
+            </div>
+            <div className="dm-modal-body">
+              <p style={{ color: '#D32F2F', fontWeight: 'bold' }}>
+                ⚠️ This action cannot be undone!
+              </p>
+              <p>
+                Are you sure you want to permanently delete <strong>{confirmDelete.name}</strong>?
+                All data associated with this device will be removed.
+              </p>
+            </div>
+            <div className="dm-modal-footer">
+              <button className="dm-btn dm-btn-cancel-lg" onClick={() => setConfirmDelete(null)}>
+                Cancel
+              </button>
+              <button
+                className="dm-btn dm-btn-danger"
+                onClick={() => handleDelete(confirmDelete)}
+              >
+                Delete Permanently
               </button>
             </div>
           </div>
