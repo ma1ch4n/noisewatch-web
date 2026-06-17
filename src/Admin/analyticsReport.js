@@ -3,24 +3,24 @@ import autoTable from 'jspdf-autotable';
 
 // ── Color palette ──────────────────────────────────────────────
 const C = {
-  darkBrown:  [62,  44,  35],
-  midBrown:   [93,  74,  54],
-  saddle:     [139, 69,  19],
-  gold:       [218, 165, 32],
-  cream:      [253, 245, 230],
+  darkBrown: [62, 44, 35],
+  midBrown: [93, 74, 54],
+  saddle: [139, 69, 19],
+  gold: [218, 165, 32],
+  cream: [253, 245, 230],
   lightCream: [245, 235, 215],
-  white:      [255, 255, 255],
-  text:       [51,  51,  51],
-  subtext:    [120, 100, 80],
-  green:      [76,  175, 80],
-  yellow:     [255, 193, 7],
-  red:        [244, 67,  54],
-  purple:     [156, 39,  176],
-  blue:       [33,  150, 243],
+  white: [255, 255, 255],
+  text: [51, 51, 51],
+  subtext: [120, 100, 80],
+  green: [76, 175, 80],
+  yellow: [255, 193, 7],
+  red: [244, 67, 54],
+  purple: [156, 39, 176],
+  blue: [33, 150, 243],
 };
 
-function setFill(doc, arr)  { doc.setFillColor(arr[0], arr[1], arr[2]); }
-function setDraw(doc, arr)  { doc.setDrawColor(arr[0], arr[1], arr[2]); }
+function setFill(doc, arr) { doc.setFillColor(arr[0], arr[1], arr[2]); }
+function setDraw(doc, arr) { doc.setDrawColor(arr[0], arr[1], arr[2]); }
 function setTextC(doc, arr) { doc.setTextColor(arr[0], arr[1], arr[2]); }
 
 // ── Load logo from /public ─────────────────────────────────────
@@ -30,7 +30,7 @@ async function loadLogo() {
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      canvas.width  = img.width;
+      canvas.width = img.width;
       canvas.height = img.height;
       canvas.getContext('2d').drawImage(img, 0, 0);
       resolve(canvas.toDataURL('image/jpeg'));
@@ -142,28 +142,28 @@ function addChartImage(doc, imgData, label, y, pageW, margin, chartH = 70) {
 
 // ── Accurate summary text ──────────────────────────────────────
 function buildSummary(data, aiSummary, periodTitle) {
-  const u  = data?.userStats   || {};
-  const r  = data?.reportStats || {};
+  const u = data?.userStats || {};
+  const r = data?.reportStats || {};
   const cats = data?.noiseCategories || [];
   const ai = aiSummary?.summary || {};
 
-  const totalReports  = r.totalReports   || 0;
-  const periodReports = r.periodReports  || 0;
-  const resolved      = r.resolvedReports || 0;
-  const totalUsers    = u.totalUsers     || 0;
-  const newUsers      = u.newUsers       || 0;
-  const activeUsers   = u.activeUsers    || 0;
-  const resRate       = periodReports > 0 ? Math.round((resolved / periodReports) * 100) : 0;
+  const totalReports = r.totalReports || 0;
+  const periodReports = r.periodReports || 0;
+  const resolved = r.resolvedReports || 0;
+  const totalUsers = u.totalUsers || 0;
+  const newUsers = u.newUsers || 0;
+  const activeUsers = u.activeUsers || 0;
+  const resRate = periodReports > 0 ? Math.round((resolved / periodReports) * 100) : 0;
 
-  const levels   = [...(r.noiseLevels || [])].sort((a, b) => b.count - a.count);
+  const levels = [...(r.noiseLevels || [])].sort((a, b) => b.count - a.count);
   const dominant = levels[0];
   const dominantLabel = dominant
     ? `${dominant.level.charAt(0).toUpperCase() + dominant.level.slice(1)} (${dominant.count} reports)`
     : 'N/A';
   const topCat = [...cats].sort((a, b) => b.count - a.count)[0];
   const topCatLabel = topCat ? `${topCat.name} (${topCat.count})` : 'N/A';
-  const avgDb   = ai.avgDecibel ? `${ai.avgDecibel} dB` : null;
-  const topDet  = aiSummary?.topDetections?.[0]?.detection || null;
+  const avgDb = ai.avgDecibel ? `${ai.avgDecibel} dB` : null;
+  const topDet = aiSummary?.topDetections?.[0]?.detection || null;
   const topDist = aiSummary?.distanceDistribution?.[0]?.category || null;
 
   let s = `During the ${periodTitle} period, the NoiseWatch system recorded ${periodReports} noise report${periodReports !== 1 ? 's' : ''} out of ${totalReports} total reports in the database. `;
@@ -175,8 +175,8 @@ function buildSummary(data, aiSummary, periodTitle) {
   } else {
     s += `No noise reports were submitted during this period. `;
   }
-  if (avgDb)   s += `AI analysis detected an average noise level of ${avgDb}. `;
-  if (topDet)  s += `The most frequently detected sound type was "${topDet}". `;
+  if (avgDb) s += `AI analysis detected an average noise level of ${avgDb}. `;
+  if (topDet) s += `The most frequently detected sound type was "${topDet}". `;
   if (topDist) s += `Most noise sources were classified as "${topDist}" in terms of distance. `;
   if (periodReports === 0) {
     s += `Overall, this was a quiet period with no reported noise incidents.`;
@@ -192,18 +192,18 @@ function buildSummary(data, aiSummary, periodTitle) {
 
 // ── Build conclusion / action items ───────────────────────────
 function buildConclusion(data, aiSummary) {
-  const r    = data?.reportStats || {};
+  const r = data?.reportStats || {};
   const cats = data?.noiseCategories || [];
-  const ai   = aiSummary?.summary || {};
+  const ai = aiSummary?.summary || {};
 
-  const periodReports = r.periodReports  || 0;
-  const resolved      = r.resolvedReports || 0;
-  const resRate       = periodReports > 0 ? Math.round((resolved / periodReports) * 100) : 0;
-  const pending       = (r.reportStatus || []).find(s => s.status === 'pending')?.count || 0;
-  const actionReq     = (r.reportStatus || []).find(s => s.status === 'action_required')?.count || 0;
-  const criticalCount = (r.noiseLevels  || []).find(n => n.level === 'critical')?.count || 0;
-  const topCat        = [...cats].sort((a, b) => b.count - a.count)[0];
-  const avgDb         = ai.avgDecibel || 0;
+  const periodReports = r.periodReports || 0;
+  const resolved = r.resolvedReports || 0;
+  const resRate = periodReports > 0 ? Math.round((resolved / periodReports) * 100) : 0;
+  const pending = (r.reportStatus || []).find(s => s.status === 'pending')?.count || 0;
+  const actionReq = (r.reportStatus || []).find(s => s.status === 'action_required')?.count || 0;
+  const criticalCount = (r.noiseLevels || []).find(n => n.level === 'critical')?.count || 0;
+  const topCat = [...cats].sort((a, b) => b.count - a.count)[0];
+  const avgDb = ai.avgDecibel || 0;
 
   const actions = [];
   const observations = [];
@@ -252,15 +252,15 @@ function buildConclusion(data, aiSummary) {
 //               noiseCategoryChart, reportTrendChart, decibelChart, distanceChart }
 export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartImages = {}, topLocations = []) {
   const logoDataUrl = await loadLogo();
-  const doc    = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const pageW  = doc.internal.pageSize.getWidth();
-  const pageH  = doc.internal.pageSize.getHeight();
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
   const margin = 10;
   const footerH = 14;
   let y = 0;
 
-  const u    = data?.userStats       || {};
-  const r    = data?.reportStats     || {};
+  const u = data?.userStats || {};
+  const r = data?.reportStats || {};
   const cats = data?.noiseCategories || [];
 
   // helper: ensure enough space, add page if needed
@@ -280,7 +280,7 @@ export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartIm
   const summaryText = buildSummary(data, aiSummary, periodTitle);
   doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
   const sumLines = doc.splitTextToSize(summaryText, pageW - margin * 2 - 8);
-  const sumBoxH  = sumLines.length * 4.5 + 8;
+  const sumBoxH = sumLines.length * 4.5 + 8;
   ensureSpace(sumBoxH + 6);
   setFill(doc, C.lightCream); setDraw(doc, C.gold); doc.setLineWidth(0.3);
   doc.roundedRect(margin, y, pageW - margin * 2, sumBoxH, 2, 2, 'FD');
@@ -293,17 +293,17 @@ export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartIm
   // ── Key Statistics ─────────────────────────────────────────
   ensureSpace(60);
   y = sectionHeading(doc, 'KEY STATISTICS', y, pageW);
-  const boxW  = (pageW - margin * 2 - 6) / 4;
+  const boxW = (pageW - margin * 2 - 6) / 4;
   const boxH2 = 20;
   const stats = [
-    { label: 'Total Users',    value: u.totalUsers    || 0,  color: C.saddle   },
-    { label: 'Active Users',   value: u.activeUsers   || 0,  color: C.gold     },
-    { label: 'New Users',      value: u.newUsers      || 0,  color: C.midBrown },
-    { label: 'Period Reports', value: r.periodReports || 0,  color: C.saddle   },
-    { label: 'Total Reports',  value: r.totalReports  || 0,  color: C.midBrown },
-    { label: 'Resolved',       value: r.resolvedReports || 0, color: C.green   },
-    { label: 'AI Analyzed',    value: aiSummary?.summary?.totalAiReports || 0, color: C.blue },
-    { label: 'Avg Decibel',    value: aiSummary?.summary?.avgDecibel ? `${aiSummary.summary.avgDecibel} dB` : 'N/A', color: C.purple },
+    { label: 'Total Users', value: u.totalUsers || 0, color: C.saddle },
+    { label: 'Active Users', value: u.activeUsers || 0, color: C.gold },
+    { label: 'New Users', value: u.newUsers || 0, color: C.midBrown },
+    { label: 'Period Reports', value: r.periodReports || 0, color: C.saddle },
+    { label: 'Total Reports', value: r.totalReports || 0, color: C.midBrown },
+    { label: 'Resolved', value: r.resolvedReports || 0, color: C.green },
+    { label: 'AI Analyzed', value: aiSummary?.summary?.totalAiReports || 0, color: C.blue },
+    { label: 'Avg Decibel', value: aiSummary?.summary?.avgDecibel ? `${aiSummary.summary.avgDecibel} dB` : 'N/A', color: C.purple },
   ];
   stats.forEach((s, i) => {
     const col = i % 4;
@@ -317,14 +317,14 @@ export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartIm
   y = sectionHeading(doc, 'ANALYTICS CHARTS', y, pageW);
 
   const chartDefs = [
-    { key: 'userChart',         label: 'User & Report Activity',   h: 75 },
-    { key: 'reportTrendChart',  label: 'Report Trend',             h: 75 },
-    { key: 'userTypeChart',     label: 'User Distribution',        h: 70 },
-    { key: 'reportStatusChart', label: 'Report Status',            h: 70 },
-    { key: 'noiseLevelChart',   label: 'Noise Level Distribution', h: 70 },
-    { key: 'noiseCategoryChart',label: 'Top Noise Categories',     h: 70 },
-    { key: 'decibelChart',      label: 'Top AI Detections',        h: 65 },
-    { key: 'distanceChart',     label: 'Distance Distribution',    h: 65 },
+    { key: 'userChart', label: 'User & Report Activity', h: 75 },
+    { key: 'reportTrendChart', label: 'Report Trend', h: 75 },
+    { key: 'userTypeChart', label: 'User Distribution', h: 70 },
+    { key: 'reportStatusChart', label: 'Report Status', h: 70 },
+    { key: 'noiseLevelChart', label: 'Noise Level Distribution', h: 70 },
+    { key: 'noiseCategoryChart', label: 'Top Noise Categories', h: 70 },
+    { key: 'decibelChart', label: 'Top AI Detections', h: 65 },
+    { key: 'distanceChart', label: 'Distance Distribution', h: 65 },
   ];
 
   for (const { key, label, h } of chartDefs) {
@@ -480,8 +480,8 @@ export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartIm
     // Red-tinted action box
     setFill(doc, [255, 235, 235]); setDraw(doc, C.red); doc.setLineWidth(0.3);
     const actionLines = actions.map((a, i) => doc.splitTextToSize(`${i + 1}. ${a}`, pageW - margin * 2 - 12));
-    const flatLines   = actionLines.flat();
-    const actionBoxH  = flatLines.length * 4.5 + 12;
+    const flatLines = actionLines.flat();
+    const actionBoxH = flatLines.length * 4.5 + 12;
     ensureSpace(actionBoxH + 6);
     doc.roundedRect(margin, y, pageW - margin * 2, actionBoxH, 2, 2, 'FD');
     setFill(doc, C.red);
@@ -501,9 +501,9 @@ export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartIm
 
   if (observations.length > 0) {
     setFill(doc, [235, 255, 235]); setDraw(doc, C.green); doc.setLineWidth(0.3);
-    const obsLines  = observations.map(o => doc.splitTextToSize(`• ${o}`, pageW - margin * 2 - 12));
-    const flatObs   = obsLines.flat();
-    const obsBoxH   = flatObs.length * 4.5 + 12;
+    const obsLines = observations.map(o => doc.splitTextToSize(`• ${o}`, pageW - margin * 2 - 12));
+    const flatObs = obsLines.flat();
+    const obsBoxH = flatObs.length * 4.5 + 12;
     ensureSpace(obsBoxH + 6);
     doc.roundedRect(margin, y, pageW - margin * 2, obsBoxH, 2, 2, 'FD');
     setFill(doc, C.green);
@@ -548,15 +548,15 @@ export async function downloadAnalyticsPDF(data, aiSummary, periodTitle, chartIm
 export async function emailAnalyticsReport(data, aiSummary, periodTitle, recipientEmail, chartImages = {}, topLocations = []) {
   if (!recipientEmail) throw new Error('Recipient email is required.');
 
-  const doc      = await generateAnalyticsPDF(data, aiSummary, periodTitle, chartImages, topLocations);
+  const doc = await generateAnalyticsPDF(data, aiSummary, periodTitle, chartImages, topLocations);
   const pdfBase64 = doc.output('datauristring').split(',')[1]; // strip data:... prefix
 
   const summary = {
-    'Period':         periodTitle,
-    'Total Users':    data?.userStats?.totalUsers    || 0,
+    'Period': periodTitle,
+    'Total Users': data?.userStats?.totalUsers || 0,
     'Period Reports': data?.reportStats?.periodReports || 0,
-    'Total Reports':  data?.reportStats?.totalReports  || 0,
-    'Resolved':       data?.reportStats?.resolvedReports || 0,
+    'Total Reports': data?.reportStats?.totalReports || 0,
+    'Resolved': data?.reportStats?.resolvedReports || 0,
   };
 
   const API_BASE_URL = (await import('../utils/api')).default;

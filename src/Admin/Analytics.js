@@ -3,7 +3,7 @@ import './Analytics.css';
 import CustomDrawer from './CustomDrawer';
 import { useNavigate } from 'react-router-dom';
 import API_BASE_URL from '../utils/api';
-import { downloadAnalyticsPDF, emailAnalyticsReport, captureCharts } from './analyticsReport';
+import { downloadAnalyticsPDF, captureCharts } from './analyticsReport';
 
 // Import Chart.js properly
 import { Chart, registerables } from 'chart.js';
@@ -41,10 +41,7 @@ const Analytics = () => {
   const [distanceChart, setDistanceChart] = useState(null);
   const [aiSummary, setAiSummary] = useState(null);
   const [topLocations, setTopLocations] = useState([]);
-  const [emailModalVisible, setEmailModalVisible] = useState(false);
-  const [emailInput, setEmailInput] = useState('');
   const [pdfLoading, setPdfLoading] = useState(false);
-  const [emailStatus, setEmailStatus] = useState(null); // { type: 'success'|'error', msg }
 
   // API endpoint
   useEffect(() => {
@@ -173,7 +170,7 @@ const Analytics = () => {
 
       // Construct URL with period parameter
       let url = `${API_BASE_URL}/analytics/dashboard?period=${selectedPeriod}`;
-      
+
       // Add month filter if monthly is selected — use custom period with exact dates
       if (selectedPeriod === 'monthly' && selectedMonth) {
         const year = selectedMonth.year;
@@ -217,14 +214,14 @@ const Analytics = () => {
           const sd = new Date(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0, 0);
           const ed = new Date(selectedMonth.year, selectedMonth.month + 1, 0, 23, 59, 59, 999);
           const range = `period=custom&startDate=${sd.toISOString()}&endDate=${ed.toISOString()}`;
-          aiUrl  = `${API_BASE_URL}/analytics/ai-summary?${range}`;
+          aiUrl = `${API_BASE_URL}/analytics/ai-summary?${range}`;
           locUrl = `${API_BASE_URL}/analytics/top-locations?${range}&limit=5`;
         }
         const [aiRes, locRes] = await Promise.all([
-          fetch(aiUrl,  { headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } }),
+          fetch(aiUrl, { headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } }),
           fetch(locUrl, { headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } }),
         ]);
-        if (aiRes.ok)  { const aiData  = await aiRes.json();  if (aiData.success)  setAiSummary(aiData); }
+        if (aiRes.ok) { const aiData = await aiRes.json(); if (aiData.success) setAiSummary(aiData); }
         if (locRes.ok) { const locData = await locRes.json(); if (locData.success) setTopLocations(locData.topLocations || []); }
       } catch (e) { /* optional */ }
 
@@ -246,7 +243,7 @@ const Analytics = () => {
         createCharts();
       }, 100);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, dashboardData, aiSummary, selectedPeriod, selectedMonth]);
 
   const destroyAllCharts = () => {
@@ -277,7 +274,7 @@ const Analytics = () => {
       const labels = userStats?.activityLabels || getDefaultLabels(selectedPeriod);
 
       const datasets = [];
-      
+
       if (growthData.length > 0 && growthData.some(val => val > 0)) {
         datasets.push({
           label: 'New Users',
@@ -290,7 +287,7 @@ const Analytics = () => {
           yAxisID: 'y'
         });
       }
-      
+
       if (activityData.length > 0 && activityData.some(val => val > 0)) {
         datasets.push({
           label: 'Reports',
@@ -383,15 +380,15 @@ const Analytics = () => {
       if (userTypeChart) userTypeChart.destroy();
 
       const hasData = userStats?.userByType?.some(u => u.count > 0) || false;
-      
+
       const chart = new Chart(ctx, {
         type: 'pie',
         data: {
-          labels: hasData 
+          labels: hasData
             ? userStats.userByType.map(u => u.type === 'user' ? 'Regular Users' : 'Admin Users')
             : ['No Data'],
           datasets: [{
-            data: hasData 
+            data: hasData
               ? userStats.userByType.map(u => u.count)
               : [1],
             backgroundColor: hasData ? ['#DAA520', '#8B4513'] : ['#CCCCCC'],
@@ -443,21 +440,21 @@ const Analytics = () => {
       const periodTotal = reportStats?.periodReports || reportStats?.totalReports || 0;
       const colorMap = { green: '#4CAF50', yellow: '#FFC107', red: '#F44336', critical: '#9C27B0' };
       const borderMap = { green: '#388E3C', yellow: '#F57C00', red: '#D32F2F', critical: '#6A1B9A' };
-      
+
       const chart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: hasData 
+          labels: hasData
             ? reportStats.noiseLevels.map(n => n.level.charAt(0).toUpperCase() + n.level.slice(1))
             : ['No Data'],
           datasets: [{
-            data: hasData 
+            data: hasData
               ? reportStats.noiseLevels.map(n => n.count)
               : [1],
-            backgroundColor: hasData 
+            backgroundColor: hasData
               ? reportStats.noiseLevels.map(n => colorMap[n.level] || n.color)
               : ['#CCCCCC'],
-            borderColor: hasData 
+            borderColor: hasData
               ? reportStats.noiseLevels.map(n => borderMap[n.level] || '#999')
               : ['#AAAAAA'],
             borderWidth: 1
@@ -492,30 +489,30 @@ const Analytics = () => {
       if (reportStatusChart) reportStatusChart.destroy();
 
       const hasData = reportStats?.reportStatus?.some(s => s.count > 0) || false;
-      
+
       const chart = new Chart(ctx, {
         type: 'pie',
         data: {
-          labels: hasData 
+          labels: hasData
             ? reportStats.reportStatus.map(r =>
-                r.status.replace('_', ' ').charAt(0).toUpperCase() +
-                r.status.replace('_', ' ').slice(1)
-              )
+              r.status.replace('_', ' ').charAt(0).toUpperCase() +
+              r.status.replace('_', ' ').slice(1)
+            )
             : ['No Data'],
           datasets: [{
-            data: hasData 
+            data: hasData
               ? reportStats.reportStatus.map(r => r.count)
               : [1],
-            backgroundColor: hasData 
+            backgroundColor: hasData
               ? reportStats.reportStatus.map(r => r.color)
               : ['#CCCCCC'],
-            borderColor: hasData 
+            borderColor: hasData
               ? reportStats.reportStatus.map(r => {
-                  if (r.status === 'resolved') return '#388E3C';
-                  if (r.status === 'monitoring') return '#1976D2';
-                  if (r.status === 'pending') return '#F57C00';
-                  return '#D32F2F';
-                })
+                if (r.status === 'resolved') return '#388E3C';
+                if (r.status === 'monitoring') return '#1976D2';
+                if (r.status === 'pending') return '#F57C00';
+                return '#D32F2F';
+              })
               : ['#AAAAAA'],
             borderWidth: 1
           }]
@@ -561,22 +558,22 @@ const Analytics = () => {
       if (noiseCategoryChart) noiseCategoryChart.destroy();
 
       const hasData = noiseCategories?.some(c => c.count > 0) || false;
-      
+
       const chart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: hasData 
+          labels: hasData
             ? noiseCategories.slice(0, 6).map(c => c.name)
             : ['No Data'],
           datasets: [{
             label: 'Number of Reports',
-            data: hasData 
+            data: hasData
               ? noiseCategories.slice(0, 6).map(c => c.count)
               : [0],
-            backgroundColor: hasData 
+            backgroundColor: hasData
               ? noiseCategories.slice(0, 6).map(c => c.color || '#8B4513')
               : ['#CCCCCC'],
-            borderColor: hasData 
+            borderColor: hasData
               ? noiseCategories.slice(0, 6).map(c => c.color || '#8B4513')
               : ['#AAAAAA'],
             borderWidth: 1
@@ -749,14 +746,14 @@ const Analytics = () => {
     setTimeout(() => {
       try {
         const chartImages = captureCharts({
-          userChart:          userChartRef,
-          userTypeChart:      userTypeChartRef,
-          noiseLevelChart:    noiseLevelChartRef,
-          reportStatusChart:  reportStatusChartRef,
+          userChart: userChartRef,
+          userTypeChart: userTypeChartRef,
+          noiseLevelChart: noiseLevelChartRef,
+          reportStatusChart: reportStatusChartRef,
           noiseCategoryChart: noiseCategoryChartRef,
-          reportTrendChart:   reportTrendChartRef,
-          decibelChart:       decibelChartRef,
-          distanceChart:      distanceChartRef,
+          reportTrendChart: reportTrendChartRef,
+          decibelChart: decibelChartRef,
+          distanceChart: distanceChartRef,
         });
         downloadAnalyticsPDF(dashboardData, aiSummary, getPeriodTitle(), chartImages, topLocations)
           .finally(() => setPdfLoading(false));
@@ -765,33 +762,6 @@ const Analytics = () => {
         setPdfLoading(false);
       }
     }, 50);
-  };
-
-  const handleSendEmail = async () => {
-    if (!dashboardData || !emailInput.trim()) return;
-    setPdfLoading(true);
-    try {
-      const chartImages = captureCharts({
-        userChart:          userChartRef,
-        userTypeChart:      userTypeChartRef,
-        noiseLevelChart:    noiseLevelChartRef,
-        reportStatusChart:  reportStatusChartRef,
-        noiseCategoryChart: noiseCategoryChartRef,
-        reportTrendChart:   reportTrendChartRef,
-        decibelChart:       decibelChartRef,
-        distanceChart:      distanceChartRef,
-      });
-      await emailAnalyticsReport(dashboardData, aiSummary, getPeriodTitle(), emailInput.trim(), chartImages, topLocations);
-      setEmailStatus({ type: 'success', msg: `Report sent to ${emailInput.trim()}` });
-    } catch (e) {
-      console.error('Email error:', e);
-      setEmailStatus({ type: 'error', msg: e.message || 'Failed to send email.' });
-    } finally {
-      setPdfLoading(false);
-      setEmailModalVisible(false);
-      setEmailInput('');
-      setTimeout(() => setEmailStatus(null), 5000);
-    }
   };
 
   const refreshAnalytics = () => {
@@ -990,14 +960,7 @@ const Analytics = () => {
                 >
                   <span className="material-icons">{pdfLoading ? 'hourglass_empty' : 'picture_as_pdf'}</span>
                 </button>
-                <button
-                  onClick={() => setEmailModalVisible(true)}
-                  className="header-button"
-                  disabled={!dashboardData || pdfLoading}
-                  title="Send Report via Email"
-                >
-                  <span className="material-icons">email</span>
-                </button>
+
               </div>
             </div>
             <div className="header-title">
@@ -1100,22 +1063,7 @@ const Analytics = () => {
             </span>
             Download PDF
           </button>
-          <button
-            onClick={() => setEmailModalVisible(true)}
-            disabled={pdfLoading}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '7px',
-              padding: '9px 18px', borderRadius: '8px',
-              border: '1.5px solid #8B4513',
-              background: '#FDF5E6', color: '#8B4513',
-              fontWeight: 600, fontSize: '13px',
-              cursor: pdfLoading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 2px 8px rgba(139,69,19,0.1)'
-            }}
-          >
-            <span className="material-icons" style={{ fontSize: '18px' }}>email</span>
-            Send via Email
-          </button>
+
         </div>
       )}
 
@@ -1126,8 +1074,8 @@ const Analytics = () => {
             <div className="loading-spinner large"></div>
             <div className="loading-text">No data available</div>
             {fetchError && (
-              <button 
-                onClick={refreshAnalytics} 
+              <button
+                onClick={refreshAnalytics}
                 className="retry-button"
                 style={{
                   marginTop: '20px',
@@ -1282,93 +1230,6 @@ const Analytics = () => {
         )}
       </div>
 
-      {/* Email Status Toast */}
-      {emailStatus && (
-        <div style={{
-          position: 'fixed', bottom: '24px', right: '24px', zIndex: 2000,
-          padding: '14px 20px', borderRadius: '10px',
-          background: emailStatus.type === 'success' ? '#e8f5e9' : '#ffebee',
-          border: `1.5px solid ${emailStatus.type === 'success' ? '#4CAF50' : '#F44336'}`,
-          color: emailStatus.type === 'success' ? '#2e7d32' : '#c62828',
-          fontWeight: 600, fontSize: '13px',
-          display: 'flex', alignItems: 'center', gap: '8px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.15)'
-        }}>
-          <span className="material-icons" style={{ fontSize: '18px' }}>
-            {emailStatus.type === 'success' ? 'check_circle' : 'error'}
-          </span>
-          {emailStatus.msg}
-        </div>
-      )}
-
-      {/* Email Modal */}
-      {emailModalVisible && (
-        <div
-          style={{
-            position: 'fixed', inset: 0, backgroundColor: 'rgba(62,44,35,0.6)',
-            zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}
-          onClick={() => setEmailModalVisible(false)}
-        >
-          <div
-            style={{
-              background: '#FDF5E6', borderRadius: '16px', padding: '28px',
-              width: '340px', boxShadow: '0 8px 32px rgba(62,44,35,0.3)'
-            }}
-            onClick={e => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
-              <span className="material-icons" style={{ color: '#8B4513', fontSize: '28px' }}>email</span>
-              <h3 style={{ margin: 0, color: '#3E2C23', fontSize: '16px' }}>Send Analytics Report</h3>
-            </div>
-            <p style={{ color: '#5D4A36', fontSize: '13px', marginBottom: '16px', lineHeight: 1.5 }}>
-              Enter a recipient email address. The PDF report will be generated and sent directly as an attachment.
-            </p>
-            <label style={{ display: 'block', color: '#8B4513', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-              Recipient Email
-            </label>
-            <input
-              type="email"
-              value={emailInput}
-              onChange={e => setEmailInput(e.target.value)}
-              placeholder="recipient@example.com"
-              style={{
-                width: '100%', padding: '10px 12px', borderRadius: '8px',
-                border: '1.5px solid #DAA520', fontSize: '13px',
-                background: '#fff', color: '#3E2C23', boxSizing: 'border-box',
-                outline: 'none', marginBottom: '18px'
-              }}
-            />
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button
-                onClick={() => { setEmailModalVisible(false); setEmailInput(''); }}
-                style={{
-                  padding: '9px 18px', borderRadius: '8px', border: '1.5px solid #DAA520',
-                  background: 'transparent', color: '#8B4513', fontWeight: 600,
-                  fontSize: '13px', cursor: 'pointer'
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSendEmail}
-                disabled={pdfLoading || !emailInput.trim()}
-                style={{
-                  padding: '9px 18px', borderRadius: '8px', border: 'none',
-                  background: 'linear-gradient(135deg, #8B4513, #5D4A36)',
-                  color: '#FDF5E6', fontWeight: 600, fontSize: '13px',
-                  cursor: (pdfLoading || !emailInput.trim()) ? 'not-allowed' : 'pointer',
-                  opacity: !emailInput.trim() ? 0.6 : 1,
-                  display: 'flex', alignItems: 'center', gap: '6px'
-                }}
-              >
-                <span className="material-icons" style={{ fontSize: '16px' }}>send</span>
-                {pdfLoading ? 'Preparing...' : 'Send'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Custom Drawer */}
       {drawerVisible && (
