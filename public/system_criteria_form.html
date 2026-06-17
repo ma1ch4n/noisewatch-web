@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOISEWATCH - System Criteria Form</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    /* Global Print Settings */
+    @media print {
+      body {
+        margin: 0;
+        padding: 0;
+        color: #000;
+        background: #fff;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      thead {
+        display: table-header-group;
+      }
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      color: #333;
+      line-height: 1.4;
+      margin: 40px auto;
+      max-width: 800px;
+      padding: 0 20px;
+    }
+
+    /* Print control button */
+    .no-print {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+    .print-btn {
+      background-color: #791b1b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: background-color 0.2s;
+    }
+    .print-btn:hover {
+      background-color: #5d1414;
+    }
+
+    /* TUP Document Header */
+    .header-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px double #333;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    .logo-container {
+      flex: 0 0 80px;
+      margin-right: 20px;
+      text-align: center;
+    }
+    .logo-container img {
+      width: 75px;
+      height: 75px;
+      object-fit: contain;
+    }
+    .header-text {
+      flex: 1;
+      text-align: center;
+    }
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 2px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .header-text h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      color: #791b1b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .header-text p {
+      font-size: 10px;
+      margin: 0 0 2px 0;
+      color: #555;
+    }
+    .vision-text {
+      font-size: 9px !important;
+      font-style: italic;
+      line-height: 1.2;
+      margin-top: 5px !important;
+      border-top: 1px solid #ddd;
+      padding-top: 4px;
+      color: #666;
+    }
+
+    /* Subtitle and Meta */
+    .document-title-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .document-title-box h3 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 5px 0;
+      text-transform: uppercase;
+    }
+    .document-title-box h4 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid #333;
+      display: inline-block;
+      padding-bottom: 4px;
+    }
+
+    .project-info {
+      font-size: 12px;
+      background-color: #fcfcfc;
+      border: 1px solid #eee;
+      border-left: 4px solid #791b1b;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border-radius: 0 4px 4px 0;
+    }
+    .project-info p {
+      margin: 4px 0;
+    }
+    .project-info strong {
+      color: #111;
+    }
+
+    .instructions-text {
+      font-size: 11px;
+      font-style: italic;
+      color: #555;
+      margin-bottom: 20px;
+      background: #fdfaf7;
+      padding: 8px 12px;
+      border: 1px dashed #ddc;
+      border-radius: 4px;
+    }
+
+    /* Section Styling */
+    h3.section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 25px 0 10px 0;
+      text-transform: uppercase;
+      color: #111;
+      border-bottom: 1px solid #333;
+      padding-bottom: 4px;
+    }
+
+    /* Scale Table */
+    .scale-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+      font-size: 11px;
+    }
+    .scale-table th {
+      background-color: #791b1b;
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 1px solid #791b1b;
+      font-size: 10px;
+    }
+    .scale-table td {
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      vertical-align: top;
+    }
+    .scale-table tr:nth-child(even) {
+      background-color: #fcfcfc;
+    }
+    .scale-col-rating {
+      font-weight: 700;
+      text-align: center;
+      width: 60px;
+      font-size: 12px;
+    }
+    .scale-col-class {
+      font-weight: 600;
+      width: 130px;
+      color: #791b1b;
+    }
+
+    /* Evaluation Table */
+    .eval-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+      font-size: 11px;
+    }
+    .eval-table th {
+      background-color: #f5f5f5;
+      color: #111;
+      font-weight: 600;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    .eval-table th.criteria-col {
+      text-align: left;
+    }
+    .eval-table td {
+      border: 1px solid #ccc;
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .eval-col-no {
+      text-align: center;
+      width: 30px;
+      font-weight: 500;
+    }
+    .eval-col-rating-box {
+      text-align: center;
+      width: 32px;
+    }
+    .rating-empty-box {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 1px solid #888;
+      border-radius: 2px;
+      background: #fff;
+    }
+
+    /* Validator Form Details */
+    .validator-section {
+      margin-top: 35px;
+      border-top: 1px solid #ccc;
+      padding-top: 20px;
+      font-size: 11px;
+    }
+    .validator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-label {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+      color: #444;
+    }
+    .line-input {
+      border: none;
+      border-bottom: 1px solid #444;
+      width: 100%;
+      padding: 4px 0;
+      font-family: inherit;
+      background: transparent;
+      outline: none;
+    }
+    .checkbox-group {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .checkbox-item input {
+      margin: 0;
+    }
+    
+    .comments-box {
+      border: 1px solid #ccc;
+      height: 100px;
+      margin-top: 8px;
+      border-radius: 4px;
+      background: #fbfbfb;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Print Button (Hidden on actual print) -->
+  <div class="no-print">
+    <button class="print-btn" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+      Print Criteria Form
+    </button>
+  </div>
+
+  <!-- TUP Document Header -->
+  <div class="header-container">
+    <div class="logo-container">
+      <!-- Reference local logo image -->
+      <img src="logo.jpg" alt="TUP Logo" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Tup_logo.png'">
+    </div>
+    <div class="header-text">
+      <p>Republic of the Philippines</p>
+      <h1>Technological University of the Philippines</h1>
+      <p>Km. 14 East Service Road, Western Bicutan, Taguig City 1630</p>
+      <p>http://www.tupt.edu.ph | Telefax No. 823-2456/57</p>
+      <p class="vision-text">TUP-Taguig Campus shall be a premier state university with recognized excellence in engineering and technology education at par with the leading universities in the ASEAN region.</p>
+    </div>
+  </div>
+
+  <!-- Document Titles -->
+  <div class="document-title-box">
+    <h3>Capstone Project 02</h3>
+    <h4>System Criteria Form</h4>
+  </div>
+
+  <!-- Project Info Block -->
+  <div class="project-info">
+    <p><strong>Project Title:</strong> NOISEWATCH: AI-Powered Noise Monitoring and Reporting System</p>
+    <p><strong>Proponents:</strong> BSIT 4th Year Students (TUP Taguig Campus)</p>
+    <p><strong>Adviser:</strong> Dr. Rico S. Santos</p>
+  </div>
+
+  <div class="instructions-text">
+    <strong>Instructions:</strong> Thank you for participating in the validation of our system. Kindly evaluate the system based on your experience using the criteria below. Please rate each statement using the scale provided.
+  </div>
+
+  <!-- Rating Scale Section -->
+  <h3 class="section-heading" style="margin-top: 15px;">Rating Scale</h3>
+  <table class="scale-table">
+    <thead>
+      <tr>
+        <th class="scale-col-rating">Rating</th>
+        <th class="scale-col-class">Classification</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="scale-col-rating">5</td>
+        <td class="scale-col-class">Excellent</td>
+        <td>The system performs exceptionally well. All features function accurately, smoothly, and without errors. The performance exceeds expectations and requires no improvement.</td>
+      </tr>
+      <tr>
+        <td class="scale-col-rating">4</td>
+        <td class="scale-col-class">Very Satisfactory</td>
+        <td>The system performs very well with only minimal and non-critical issues. Features are reliable and effective, though minor improvements may still be possible.</td>
+      </tr>
+      <tr>
+        <td class="scale-col-rating">3</td>
+        <td class="scale-col-class">Satisfactory</td>
+        <td>The system meets the basic requirements and functions adequately. Some features may need improvement, but overall performance is acceptable.</td>
+      </tr>
+      <tr>
+        <td class="scale-col-rating">2</td>
+        <td class="scale-col-class">Needs Improvement</td>
+        <td>The system shows noticeable issues in performance, usability, or accuracy. Several features may not function properly or require significant refinement.</td>
+      </tr>
+      <tr>
+        <td class="scale-col-rating">1</td>
+        <td class="scale-col-class">Poor</td>
+        <td>The system does not meet expectations. Major errors, malfunctioning features, or serious usability problems are present and require substantial revision.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Evaluation Section -->
+  <h3 class="section-heading">System Functionality Evaluation</h3>
+
+  <!-- Category I -->
+  <div style="font-weight: 600; font-size: 12px; margin-bottom: 6px; text-transform: uppercase; color: #791b1b;">I. User Authentication & Account Management</div>
+  <table class="eval-table">
+    <thead>
+      <tr>
+        <th style="width: 30px;">No.</th>
+        <th class="criteria-col">Evaluation Criteria (Questions)</th>
+        <th style="width: 32px;">1</th>
+        <th style="width: 32px;">2</th>
+        <th style="width: 32px;">3</th>
+        <th style="width: 32px;">4</th>
+        <th style="width: 32px;">5</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="eval-col-no">1</td>
+        <td>The landing page correctly presents the project information, core features, and a clear step-by-step usage guide.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">2</td>
+        <td>The registration process is secure, requiring a profile photo upload and sending an email verification link successfully.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">3</td>
+        <td>User and Admin login credentials are verified securely, with appropriate session security loading.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">4</td>
+        <td>Users and Admins can update their profiles (photo, username, password) and log out safely.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Page Break for Printing cleanly -->
+  <div class="page-break"></div>
+
+  <!-- Category II -->
+  <div style="font-weight: 600; font-size: 12px; margin: 15px 0 6px 0; text-transform: uppercase; color: #791b1b;">II. User Mobile Application Features</div>
+  <table class="eval-table">
+    <thead>
+      <tr>
+        <th style="width: 30px;">No.</th>
+        <th class="criteria-col">Evaluation Criteria (Questions)</th>
+        <th style="width: 32px;">1</th>
+        <th style="width: 32px;">2</th>
+        <th style="width: 32px;">3</th>
+        <th style="width: 32px;">4</th>
+        <th style="width: 32px;">5</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="eval-col-no">5</td>
+        <td>The User Home Screen displays system stats, quick action buttons, recent reports, and noise hotspots dynamically.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">6</td>
+        <td>The microphone recorder captures real-time audio and logs decibel (dB) levels accurately.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">7</td>
+        <td>The AI analysis correctly identifies the noise category (e.g. music, vehicle, animals) and estimates distance from the noise source.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">8</td>
+        <td>The system classifies noise severity correctly using a 4-tier color code (Green = Low, Yellow = Medium, Red = High, Purple = Critical).</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">9</td>
+        <td>The system auto-detects GPS coordinates and supports manual pinning or address searching on the map.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">10</td>
+        <td>The noise report submission process, including adding custom comments and submitting to administrators, is fast and error-free.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">11</td>
+        <td>The interactive Noise Map updates every 30 seconds and correctly plots color-coded report pins with detail popups.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">12</td>
+        <td>The Report History page lists all user-submitted reports with their correct status and complete AI details.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">13</td>
+        <td>The Personal Analytics dashboard updates statistics and filters report logs by daily, weekly, monthly, and yearly periods.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">14</td>
+        <td>Real-time push notifications are received when report status updates are made.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">15</td>
+        <td>The Noise Health Exposure page provides accurate, educational insights on decibel impact limits.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Page Break for Printing cleanly -->
+  <div class="page-break"></div>
+
+  <!-- Category III -->
+  <div style="font-weight: 600; font-size: 12px; margin: 15px 0 6px 0; text-transform: uppercase; color: #791b1b;">III. Admin Mobile & Web Dashboard Features</div>
+  <table class="eval-table">
+    <thead>
+      <tr>
+        <th style="width: 30px;">No.</th>
+        <th class="criteria-col">Evaluation Criteria (Questions)</th>
+        <th style="width: 32px;">1</th>
+        <th style="width: 32px;">2</th>
+        <th style="width: 32px;">3</th>
+        <th style="width: 32px;">4</th>
+        <th style="width: 32px;">5</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="eval-col-no">16</td>
+        <td>The Admin Dashboard (mobile and web) accurately displays system-wide KPIs, noise breakdowns, and real-time activity feeds.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">17</td>
+        <td>The Noise Reports management panel displays full report details and supports status transitions (Pending → Monitoring → Action Required → Resolved).</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">18</td>
+        <td>The Admin can review reports, play back recorded audio files, and leave custom admin comments successfully.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">19</td>
+        <td>The Admin Heatmap (web) visualizes noise density levels across different barangay locations accurately.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">20</td>
+        <td>The system generates analytical charts and AI summary pattern insights for selected timeframes.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">21</td>
+        <td>The system exports report data to PDF and CSV formats correctly.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">22</td>
+        <td>The system emails analytics logs directly to external addresses successfully.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">23</td>
+        <td>The User Management module allows admins to view accounts, suspend/reactivate users, or delete profiles.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">24</td>
+        <td>The system triggers real-time alerts to admins for new and critical noise level reports.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Category IV -->
+  <div style="font-weight: 600; font-size: 12px; margin: 15px 0 6px 0; text-transform: uppercase; color: #791b1b;">IV. Community Forum & AI Chatbot Interaction</div>
+  <table class="eval-table">
+    <thead>
+      <tr>
+        <th style="width: 30px;">No.</th>
+        <th class="criteria-col">Evaluation Criteria (Questions)</th>
+        <th style="width: 32px;">1</th>
+        <th style="width: 32px;">2</th>
+        <th style="width: 32px;">3</th>
+        <th style="width: 32px;">4</th>
+        <th style="width: 32px;">5</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="eval-col-no">25</td>
+        <td>The Community Forum allows posting of text messages and media attachments (images/videos).</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">26</td>
+        <td>The system automatically filters out inappropriate or profane language from new forum posts.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">27</td>
+        <td>Users can interact on the forum by liking, commenting, and replying to posts.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">28</td>
+        <td>The Forum Moderation interface allows admins to delete posts and notify the owner of the removal reason.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+      <tr>
+        <td class="eval-col-no">29</td>
+        <td>The DecibelAI chatbot responds to user questions about noise regulations and provides guidance successfully.</td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+        <td class="eval-col-rating-box"><span class="rating-empty-box"></span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Validator Info Form Footer -->
+  <div class="validator-section">
+    <div class="validator-grid">
+      <div class="field-group">
+        <label class="field-label">Evaluated By (Name & Signature):</label>
+        <input type="text" class="line-input">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Date of Evaluation:</label>
+        <input type="text" class="line-input">
+      </div>
+    </div>
+    
+    <div class="field-group" style="margin-bottom: 20px;">
+      <label class="field-label">Position / Designation:</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item"><input type="checkbox"> Barangay Official</label>
+        <label class="checkbox-item"><input type="checkbox"> Technical Expert (IT/Developer)</label>
+        <label class="checkbox-item"><input type="checkbox"> Resident / Community Member</label>
+        <label class="checkbox-item"><input type="checkbox"> Other: ______________________</label>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Comments and Suggestions:</label>
+      <div class="comments-box"></div>
+    </div>
+  </div>
+
+</body>
+</html>

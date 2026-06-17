@@ -206,6 +206,7 @@ useEffect(() => {
         isReportable: r.isReportable != null ? r.isReportable : ((r.aiSummary && r.aiSummary.reportableCount) || 0) > 0,
         fileCount: r.fileCount || (r.attachments && r.attachments.length) || 1,
         city: r.city || (r.location && r.location.address && r.location.address.city) || r.location_address_city || null,
+        street: r.street || (r.location && r.location.address && r.location.address.street) || r.location_address_street || null,
       }));
       
       setReports(transformed);
@@ -269,7 +270,11 @@ useEffect(() => {
 
     // Apply category filter
     if (selectedFilter !== 'All') {
-      filtered = filtered.filter(r => r.reason?.includes(selectedFilter) || r.reason === selectedFilter);
+      const filterLower = selectedFilter.toLowerCase();
+      filtered = filtered.filter(r => 
+        (r.reason && r.reason.toLowerCase().includes(filterLower)) || 
+        (r.topDetection && r.topDetection.toLowerCase().includes(filterLower))
+      );
     }
 
     // Apply month filter
@@ -292,6 +297,14 @@ useEffect(() => {
       
       if (typeof location === 'object') {
         const parts = [];
+        
+        if (location.address && typeof location.address === 'object') {
+          const addr = location.address;
+          if (addr.street && typeof addr.street === 'string') parts.push(addr.street);
+          if (addr.city && typeof addr.city === 'string') parts.push(addr.city);
+          if (addr.region && typeof addr.region === 'string') parts.push(addr.region);
+          if (addr.country && typeof addr.country === 'string') parts.push(addr.country);
+        }
         
         if (location.address && typeof location.address === 'string') {
           parts.push(location.address);
@@ -328,9 +341,12 @@ useEffect(() => {
       const query = searchQuery.toLowerCase().trim();
       filtered = filtered.filter(report => {
         if (report.reason && report.reason.toLowerCase().includes(query)) return true;
+        if (report.topDetection && report.topDetection.toLowerCase().includes(query)) return true;
         if (report.comment && report.comment.toLowerCase().includes(query)) return true;
         if (report.status && report.status.toLowerCase().includes(query)) return true;
         if (report._id && report._id.toLowerCase().includes(query)) return true;
+        if (report.street && report.street.toLowerCase().includes(query)) return true;
+        if (report.city && report.city.toLowerCase().includes(query)) return true;
         const locationString = getLocationSearchString(report.location);
         if (locationString.includes(query)) return true;
         return false;
@@ -1113,9 +1129,13 @@ const playAudio = async (audioUri, reportId) => {
                       <div className="report-date">{formatDate(report.createdAt)}</div>
                       <div className="report-ai-chips">
                         {report.averageDecibel && <span className="report-chip decibel">🔊 {report.averageDecibel} dB</span>}
-                        {report.distanceCategory && <span className="report-chip distance">📍 {report.distanceCategory}</span>}
+                        {report.distanceCategory && <span className="report-chip distance">📏 {report.distanceCategory}</span>}
                         {report.isReportable && <span className="report-chip reportable">⚡ Reportable</span>}
-                        {report.city && <span className="report-chip city">🏙️ {report.city}</span>}
+                        {report.street ? (
+                          <span className="report-chip street">📍 {report.street}</span>
+                        ) : report.city ? (
+                          <span className="report-chip city">🏙️ {report.city}</span>
+                        ) : null}
                         {report.source === 'hardware'
                           ? <span className="report-chip source-hardware">🤖 Hardware</span>
                           : <span className="report-chip source-mobile">📱 Mobile</span>
@@ -1198,8 +1218,14 @@ const playAudio = async (audioUri, reportId) => {
                           <div className="detail-label">Location</div>
                         </div>
                         <div className="detail-text">
-                          {report.city && <div className="location-city">📍 {report.city}{report.location.address && report.location.address.region ? `, ${report.location.address.region}` : ''}</div>}
-                          {report.location.latitude && <div>Lat: {report.location.latitude?.toFixed(6)}, Lon: {report.location.longitude?.toFixed(6)}</div>}
+                          {report.street && <div style={{ marginBottom: '4px' }}>🏠 Street: <strong>{report.street}</strong></div>}
+                          {(report.city || (report.location.address && report.location.address.region)) && (
+                            <div className="location-city">
+                              📍 {report.city || ''}
+                              {report.location.address && report.location.address.region ? `, ${report.location.address.region}` : ''}
+                            </div>
+                          )}
+                          {report.location.latitude && <div style={{ marginTop: '4px', fontSize: '11px', color: '#888' }}>Lat: {report.location.latitude?.toFixed(6)}, Lon: {report.location.longitude?.toFixed(6)}</div>}
                         </div>
                         {report.location.latitude && (
                           <button 

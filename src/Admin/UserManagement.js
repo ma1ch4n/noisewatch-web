@@ -72,6 +72,16 @@ const UserManagement = ({ setShowUserModal }) => {
     }
   }, [navigate]);
 
+  const handleLogoutRedirect = () => {
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('userData');
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userType');
+    alert('Your session has expired. Please log in again.');
+    navigate('/login', { replace: true });
+  };
+
   // Fetch users from backend
   const fetchUsers = async () => {
     try {
@@ -226,6 +236,10 @@ const UserManagement = ({ setShowUserModal }) => {
         },
         body: JSON.stringify({ reason })
       });
+      if (response.status === 401) {
+        handleLogoutRedirect();
+        return;
+      }
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || 'Deactivation failed');
@@ -260,6 +274,10 @@ const UserManagement = ({ setShowUserModal }) => {
           'Authorization': `Bearer ${token}`
         }
       });
+      if (response.status === 401) {
+        handleLogoutRedirect();
+        return;
+      }
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || 'Activation failed');
@@ -306,7 +324,10 @@ const UserManagement = ({ setShowUserModal }) => {
         },
         body: JSON.stringify({ status: newStatus })
       });
-
+      if (response.status === 401) {
+        handleLogoutRedirect();
+        return;
+      }
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || `HTTP ${response.status}: ${response.statusText}`);
@@ -350,13 +371,32 @@ const UserManagement = ({ setShowUserModal }) => {
   const handleStatusToggle = (user, action) => {
     setSelectedUser(user);
     setActionType(action);
+    setDeactivateReasonType('spam');
+    setCustomDeactivateReason('');
     setShowConfirmModal(true);
   };
 
   // Confirm action
   const confirmAction = () => {
     if (selectedUser) {
-      toggleUserStatus(selectedUser._id, selectedUser.status);
+      if (actionType === 'deactivate') {
+        let reasonText = 'Spamming of reports';
+        if (deactivateReasonType === 'warning') {
+          reasonText = 'Frequent warnings on the forum';
+        } else if (deactivateReasonType === 'custom') {
+          reasonText = customDeactivateReason.trim() || 'Deactivated by administrator';
+        }
+        deactivateUser(selectedUser._id, reasonText);
+      } else if (actionType === 'activate') {
+        if (selectedUser.status === 'deactivated') {
+          activateUser(selectedUser._id);
+        } else {
+          toggleUserStatus(selectedUser._id, selectedUser.status);
+        }
+      }
+      setShowConfirmModal(false);
+      setSelectedUser(null);
+      setActionType('');
     }
   };
 
@@ -365,6 +405,8 @@ const UserManagement = ({ setShowUserModal }) => {
     setShowConfirmModal(false);
     setSelectedUser(null);
     setActionType('');
+    setDeactivateReasonType('spam');
+    setCustomDeactivateReason('');
   };
 
   // Fetch users on component mount
@@ -814,7 +856,7 @@ const renderSortDropdown = () => (
             </button>
           </div>
 
-          <div className="modal-content">
+          <div className="modal-content" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
             <div className="warning-icon">
               <span className="material-icons">
                 {isDeactivating ? 'warning' : 'check_circle'}
@@ -825,11 +867,69 @@ const renderSortDropdown = () => (
               Are you sure you want to {actionText} <strong>{selectedUser.name}</strong>?
             </p>
 
-            {isDeactivating && (
-              <div className="warning-note">
-                <span className="material-icons">info</span>
-                <span>Deactivated users will not be able to log into the system.</span>
-              </div>
+            {isDeactivating ? (
+              <>
+                <div className="warning-note" style={{ marginBottom: '15px' }}>
+                  <span className="material-icons">info</span>
+                  <span>Deactivated users will not be able to log into the system.</span>
+                </div>
+
+                <div className="deactivate-reason-selection" style={{ textAlign: 'left', width: '100%' }}>
+                  <p style={{ fontWeight: '600', marginBottom: '10px' }}>Select a reason for deactivation:</p>
+                  <div className="reason-options">
+                    <label className="reason-option">
+                      <input 
+                        type="radio" 
+                        name="listDeactivateReason" 
+                        value="spam"
+                        checked={deactivateReasonType === 'spam'}
+                        onChange={() => setDeactivateReasonType('spam')}
+                      />
+                      <span>Spamming of reports</span>
+                    </label>
+                    
+                    <label className="reason-option">
+                      <input 
+                        type="radio" 
+                        name="listDeactivateReason" 
+                        value="warning"
+                        checked={deactivateReasonType === 'warning'}
+                        onChange={() => setDeactivateReasonType('warning')}
+                      />
+                      <span>Frequent warnings on the forum</span>
+                    </label>
+                    
+                    <label className="reason-option">
+                      <input 
+                        type="radio" 
+                        name="listDeactivateReason" 
+                        value="custom"
+                        checked={deactivateReasonType === 'custom'}
+                        onChange={() => setDeactivateReasonType('custom')}
+                      />
+                      <span>Other (Please specify)</span>
+                    </label>
+
+                    {deactivateReasonType === 'custom' && (
+                      <textarea
+                        className="custom-reason-textarea"
+                        placeholder="Enter custom deactivation reason..."
+                        value={customDeactivateReason}
+                        onChange={(e) => setCustomDeactivateReason(e.target.value)}
+                        rows={3}
+                        style={{ width: '100%', marginTop: '8px' }}
+                      />
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              selectedUser.status === 'deactivated' && (
+                <div className="warning-note" style={{ backgroundColor: '#E8F5E9', border: '1px solid #A5D6A7', color: '#2E7D32' }}>
+                  <span className="material-icons" style={{ color: '#2E7D32' }}>info</span>
+                  <span>This user account is currently deactivated. Activating will restore their access.</span>
+                </div>
+              )
             )}
           </div>
 
@@ -844,7 +944,7 @@ const renderSortDropdown = () => (
             <button
               className={`btn-primary ${confirmButtonClass}`}
               onClick={confirmAction}
-              disabled={processing}
+              disabled={processing || (isDeactivating && deactivateReasonType === 'custom' && !customDeactivateReason.trim())}
             >
               {processing ? (
                 <>

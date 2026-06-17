@@ -179,10 +179,13 @@ const Heatmap = () => {
   const [error, setError]                 = useState(null);
   const [lastUpdated, setLastUpdated]     = useState(null);
   const [stats, setStats]                 = useState({ total: 0, critical: 0, high: 0, medium: 0, low: 0 });
+  const [mapLayer, setMapLayer]           = useState('street');
 
   const mapDivRef     = useRef(null);   // <div> DOM node
   const leafletMapRef = useRef(null);   // L.Map instance
   const markersRef    = useRef(null);   // L.LayerGroup
+  const streetTilesRef = useRef(null);
+  const satelliteTilesRef = useRef(null);
 
   // ── Fetch map data ──────────────────────────────────────────────────────────
   const fetchMapData = useCallback(async () => {
@@ -231,10 +234,21 @@ const Heatmap = () => {
           zoomControl: true,
         });
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const streetTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
           maxZoom: 19,
-        }).addTo(map);
+        });
+
+        const satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19,
+        });
+
+        streetTilesRef.current = streetTiles;
+        satelliteTilesRef.current = satelliteTiles;
+
+        // Default to street view
+        streetTiles.addTo(map);
 
         markersRef.current    = L.layerGroup().addTo(map);
         leafletMapRef.current = map;
@@ -251,9 +265,29 @@ const Heatmap = () => {
         leafletMapRef.current.remove();
         leafletMapRef.current = null;
         markersRef.current    = null;
+        streetTilesRef.current = null;
+        satelliteTilesRef.current = null;
       }
     };
   }, []);
+
+  // ── Switch map layers ────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!leafletMapRef.current || !streetTilesRef.current || !satelliteTilesRef.current) return;
+    const map = leafletMapRef.current;
+
+    if (mapLayer === 'satellite') {
+      if (map.hasLayer(streetTilesRef.current)) {
+        map.removeLayer(streetTilesRef.current);
+      }
+      satelliteTilesRef.current.addTo(map);
+    } else {
+      if (map.hasLayer(satelliteTilesRef.current)) {
+        map.removeLayer(satelliteTilesRef.current);
+      }
+      streetTilesRef.current.addTo(map);
+    }
+  }, [mapLayer]);
 
   // ── Redraw markers whenever reports OR map readiness changes ─────────────────
   useEffect(() => {
@@ -336,6 +370,14 @@ const Heatmap = () => {
           )}
 
           <div ref={mapDivRef} className="hm-map" />
+
+          {/* Map Layer Toggle (gayahin ang mobile) */}
+          <button
+            className="hm-layer-toggle"
+            onClick={() => setMapLayer(mapLayer === 'street' ? 'satellite' : 'street')}
+          >
+            {mapLayer === 'street' ? '🛰️ Satellite' : '🗺️ Street View'}
+          </button>
 
           {/* Legend */}
           <div className="hm-legend">

@@ -109,3 +109,30 @@
   transition: background 0.15s;
 }
 .hm-popup-gmaps-btn:hover { background: #2b6fd4; }
+
+/* ── Layer Toggle button (matches mobile styles) ────────────────────────── */
+.hm-layer-toggle {
+  position: absolute;
+  bottom: 24px;
+  left: 16px;
+  z-index: 400;
+  background-color: #DAA520;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 16px;
+  color: #3E2C23;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s, transform 0.1s;
+}
+.hm-layer-toggle:hover {
+  background-color: #c8941a;
+}
+.hm-layer-toggle:active {
+  transform: scale(0.95);
+}

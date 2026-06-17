@@ -148,12 +148,12 @@ const Register = ({ navigation }) => {
 
     try {
       const formData = new FormData();
-      
+
       formData.append('username', username.trim());
       formData.append('email', email.trim().toLowerCase());
       formData.append('password', password.trim());
       formData.append('userType', 'user');
-      
+
       // Append the actual file for upload
       formData.append('profilePhoto', profilePhoto.file);
 
@@ -172,7 +172,7 @@ const Register = ({ navigation }) => {
       }
 
       showToast('success', 'Check Your Email', data.message || 'Registration successful! Please check your email to verify your account.');
-      
+
       // Navigate to login (you'll need to implement navigation)
       setTimeout(() => {
         // For web, you might use window.location or react-router
@@ -181,9 +181,9 @@ const Register = ({ navigation }) => {
 
     } catch (error) {
       console.error('Registration error:', error);
-      
+
       let errorMessage = 'An error occurred during registration';
-      
+
       if (error.response) {
         errorMessage = error.response.data?.message || `Server error: ${error.response.status}`;
       } else if (error.request) {
@@ -217,9 +217,9 @@ const Register = ({ navigation }) => {
             <button className="back-button" onClick={() => window.history.back()}>
               <span className="back-arrow">←</span>
             </button>
-            
+
             <div className="profile-image-container" onClick={pickImage}>
-              <img 
+              <img
                 src={profilePhoto ? profilePhoto.uri : '/default-profile.png'}
                 className={`profile-image ${!profilePhoto ? 'profile-image-required' : ''}`}
                 alt="Profile"
@@ -233,11 +233,11 @@ const Register = ({ navigation }) => {
                 </span>
               </div>
             </div>
-            
+
             <h1 className="welcome-text">Create Account</h1>
             <p className="subtitle">Join us and start your journey</p>
           </div>
-          
+
           {/* Form Section */}
           <div className="form-container">
             {/* Personal Information */}
@@ -245,7 +245,7 @@ const Register = ({ navigation }) => {
               <h2 className="section-header">
                 <span className="person-icon">👤</span> Personal Information
               </h2>
-              
+
               <InputField
                 name="username"
                 icon="person"
@@ -255,7 +255,7 @@ const Register = ({ navigation }) => {
                 autoCapitalize="none"
                 required={true}
               />
-              
+
               <InputField
                 name="email"
                 icon="mail"
@@ -266,7 +266,7 @@ const Register = ({ navigation }) => {
                 autoCapitalize="none"
                 required={true}
               />
-              
+
               <InputField
                 name="password"
                 icon="lock"
@@ -279,7 +279,7 @@ const Register = ({ navigation }) => {
                 onTogglePassword={toggleShowPassword}
                 required={true}
               />
-              
+
               <InputField
                 name="confirmPassword"
                 icon="checkmark"
@@ -335,7 +335,7 @@ const Register = ({ navigation }) => {
                 <span className="divider-text">or sign up with</span>
                 <div className="divider" />
               </div>
-              
+
               <div className="social-buttons">
                 <button className="social-button">
                   <span className="google-icon">G</span>
