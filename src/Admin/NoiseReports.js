@@ -19,6 +19,7 @@ const NoiseReports = ({ navigation }) => {
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [fetchedFileSizes, setFetchedFileSizes] = useState({});
 
   // AI Forensic Analysis modal
   const [aiModalVisible, setAiModalVisible]   = useState(false);
@@ -157,6 +158,40 @@ useEffect(() => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
+
+  // Fetch missing file sizes dynamically when a report is expanded
+  useEffect(() => {
+    if (expandedReport) {
+      const report = reports.find(r => r.id === expandedReport || r._id === expandedReport);
+      if (report) {
+        const urlsToFetch = [];
+        if (report.attachments && report.attachments.length > 0) {
+          report.attachments.forEach((att, idx) => {
+            const playerKey = `${report._id || report.id}_${idx}`;
+            if (!att.fileSize && att.url && !fetchedFileSizes[playerKey]) {
+              urlsToFetch.push({ key: playerKey, url: att.url });
+            }
+          });
+        } else if (report.mediaUrl && !report.fileSize) {
+          const playerKey = report._id || report.id;
+          if (playerKey && !fetchedFileSizes[playerKey]) {
+            urlsToFetch.push({ key: playerKey, url: report.mediaUrl });
+          }
+        }
+
+        urlsToFetch.forEach(({ key, url }) => {
+          fetch(url, { method: 'HEAD' })
+            .then(res => {
+              const len = res.headers.get('content-length');
+              if (len) {
+                setFetchedFileSizes(prev => ({ ...prev, [key]: parseInt(len, 10) }));
+              }
+            })
+            .catch(err => console.error(`Error fetching content-length for ${key}:`, err));
+        });
+      }
+    }
+  }, [expandedReport, reports, fetchedFileSizes]);
 
   const fetchReports = async () => {
     try {
@@ -826,7 +861,6 @@ const playAudio = async (audioUri, reportId) => {
     }
   };
 
-  // Transform Cloudinary URLs for audio
   const transformAudioUrl = (url) => {
     if (!url) return url;
     
@@ -839,12 +873,34 @@ const playAudio = async (audioUri, reportId) => {
     return url;
   };
 
+  const formatFileSize = (bytes) => {
+    if (!bytes || isNaN(bytes)) return null;
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const formatAudioTime = (ts) => {
+    if (!ts) return '';
+    const date = new Date(ts);
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+  };
+
   // Render a single audio player
-  const renderAudioPlayer = (audioUrl, playerKey, label, aiData) => {
+  const renderAudioPlayer = (audioUrl, playerKey, label, aiData, fileSize, reportTimestamp) => {
     const currentTime = audioProgress[playerKey] || 0;
     const duration = audioDuration[playerKey] || 0;
     const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
     const url = transformAudioUrl(audioUrl);
+
     return (
       <div className="media-player-container" key={playerKey}>
         <div className="media-player-header">
@@ -864,12 +920,27 @@ const playAudio = async (audioUri, reportId) => {
             </div>
           </div>
         </div>
+        {(fileSize || reportTimestamp) && (
+          <div className="audio-player-meta" style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '11px',
+            color: '#8B7355',
+            marginTop: '8px',
+            padding: '0 4px',
+            borderTop: '1px dashed #E8DDD0',
+            paddingTop: '6px'
+          }}>
+            {fileSize ? <span>📂 Size: <strong>{formatFileSize(fileSize)}</strong></span> : <span />}
+            {reportTimestamp && <span>📅 Recorded: <strong>{formatAudioTime(reportTimestamp)}</strong></span>}
+          </div>
+        )}
       </div>
     );
   };
 
   // Render a single video player
-  const renderVideoPlayer = (videoUrl, playerKey, label, aiData) => {
+  const renderVideoPlayer = (videoUrl, playerKey, label, aiData, fileSize, reportTimestamp) => {
     const isFullscreen = fullscreenVideo === playerKey;
     return (
       <div className="media-player-container" key={playerKey}>
@@ -886,12 +957,28 @@ const playAudio = async (audioUri, reportId) => {
           {videoLoading[playerKey] && <div className="media-loading"><div className="loading-spinner"></div><span>Loading video...</span></div>}
           <video ref={el => videoRefs.current[playerKey] = el} src={videoUrl} className={`video-element ${isFullscreen ? 'video-element-fullscreen' : ''}`} controls preload="metadata" crossOrigin="anonymous" onLoadStart={() => handleVideoLoad(playerKey)} onLoadedData={() => handleVideoLoaded(playerKey)} onCanPlay={() => handleVideoLoaded(playerKey)} onError={() => handleVideoError(playerKey)} />
         </div>
+        {(fileSize || reportTimestamp) && (
+          <div className="audio-player-meta" style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '11px',
+            color: '#8B7355',
+            marginTop: '8px',
+            padding: '0 4px',
+            borderTop: '1px dashed #E8DDD0',
+            paddingTop: '6px'
+          }}>
+            {fileSize ? <span>📂 Size: <strong>{formatFileSize(fileSize)}</strong></span> : <span />}
+            {reportTimestamp && <span>📅 Recorded: <strong>{formatAudioTime(reportTimestamp)}</strong></span>}
+          </div>
+        )}
       </div>
     );
   };
 
   // Render media — supports multi-file attachments AND single mediaUrl fallback
   const renderMediaSection = (report) => {
+    const reportId = report._id || report.id;
     if (report.attachments && report.attachments.length > 0) {
       return (
         <div className="detail-section">
@@ -900,27 +987,30 @@ const playAudio = async (audioUri, reportId) => {
             <div className="detail-label">Media Files <span className="files-analyzed-badge" style={{ marginLeft: 8 }}>{report.attachments.length} file{report.attachments.length > 1 ? 's' : ''}</span></div>
           </div>
           {report.attachments.map((att, idx) => {
-            const playerKey = `${report._id}_${idx}`;
+            const playerKey = `${reportId}_${idx}`;
             const label = att.fileName ? `${idx + 1}. ${att.fileName}` : `File ${idx + 1}`;
             const aiData = report.aiResults && (report.aiResults.find(r => r.fileIndex === idx) || report.aiResults[idx]);
-            if (att.type === 'audio') return renderAudioPlayer(att.url, playerKey, label, aiData);
-            if (att.type === 'video') return renderVideoPlayer(att.url, playerKey, label, aiData);
+            const sizeToDisplay = att.fileSize || fetchedFileSizes[playerKey];
+            if (att.type === 'audio') return renderAudioPlayer(att.url, playerKey, label, aiData, sizeToDisplay, report.createdAt);
+            if (att.type === 'video') return renderVideoPlayer(att.url, playerKey, label, aiData, sizeToDisplay, report.createdAt);
             return null;
           })}
         </div>
       );
     }
     if (!report.mediaUrl || !report.mediaType) return null;
+    const playerKey = reportId;
+    const sizeToDisplay = report.fileSize || fetchedFileSizes[playerKey];
     if (report.mediaType === 'audio') return (
       <div className="detail-section">
         <div className="detail-header"><span className="material-icons">audiotrack</span><div className="detail-label">Audio Recording</div></div>
-        {renderAudioPlayer(report.mediaUrl, report._id, 'AUDIO', null)}
+        {renderAudioPlayer(report.mediaUrl, playerKey, 'AUDIO', null, sizeToDisplay, report.createdAt)}
       </div>
     );
     if (report.mediaType === 'video') return (
       <div className="detail-section">
         <div className="detail-header"><span className="material-icons">videocam</span><div className="detail-label">Video Recording</div></div>
-        {renderVideoPlayer(report.mediaUrl, report._id, 'VIDEO', null)}
+        {renderVideoPlayer(report.mediaUrl, playerKey, 'VIDEO', null, sizeToDisplay, report.createdAt)}
       </div>
     );
     return null;

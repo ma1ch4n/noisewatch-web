@@ -29,6 +29,7 @@ const Analytics = () => {
   const reportTrendChartRef = useRef(null);
   const decibelChartRef = useRef(null);
   const distanceChartRef = useRef(null);
+  const decibelTrendChartRef = useRef(null);
 
   // Chart instances
   const [userChart, setUserChart] = useState(null);
@@ -39,6 +40,7 @@ const Analytics = () => {
   const [reportTrendChart, setReportTrendChart] = useState(null);
   const [decibelChart, setDecibelChart] = useState(null);
   const [distanceChart, setDistanceChart] = useState(null);
+  const [decibelTrendChart, setDecibelTrendChart] = useState(null);
   const [aiSummary, setAiSummary] = useState(null);
   const [topLocations, setTopLocations] = useState([]);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -255,6 +257,7 @@ const Analytics = () => {
     if (reportTrendChart) reportTrendChart.destroy();
     if (decibelChart) decibelChart.destroy();
     if (distanceChart) distanceChart.destroy();
+    if (decibelTrendChart) decibelTrendChart.destroy();
   };
 
   const createCharts = () => {
@@ -714,6 +717,93 @@ const Analytics = () => {
       });
       setDistanceChart(chart);
     }
+
+    // 9. Decibel Trend Chart (Line Chart - Time vs. dB)
+    if (decibelTrendChartRef.current) {
+      const ctx = decibelTrendChartRef.current.getContext('2d');
+      if (decibelTrendChart) decibelTrendChart.destroy();
+
+      const dbData = reportStats?.decibelTrend || [];
+      const labels = reportStats?.trendLabels || getDefaultLabels(selectedPeriod);
+      const hasData = dbData.some(val => val > 0);
+
+      const maxVal = Math.max(...dbData, 0);
+      const maxIdx = maxVal > 0 ? dbData.indexOf(maxVal) : -1;
+
+      const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Average Decibels (dB)',
+            data: hasData ? dbData : Array(labels.length).fill(0),
+            borderColor: '#FF9800',
+            backgroundColor: 'rgba(255, 152, 0, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: hasData ? dbData.map((val, idx) => idx === maxIdx && val > 0 ? 8 : 4) : 4,
+            pointBackgroundColor: hasData ? dbData.map((val, idx) => idx === maxIdx && val > 0 ? '#9C27B0' : '#FF9800') : '#FF9800',
+            pointBorderColor: hasData ? dbData.map((val, idx) => idx === maxIdx && val > 0 ? '#FFF' : '#FF9800') : '#FFF',
+            pointBorderWidth: hasData ? dbData.map((val, idx) => idx === maxIdx && val > 0 ? 3 : 1) : 1,
+            pointHoverRadius: hasData ? dbData.map((val, idx) => idx === maxIdx && val > 0 ? 10 : 6) : 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: {
+              top: 15
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#333', font: { size: 12 } }
+            },
+            title: {
+              display: true,
+              text: `Decibel Trend (Time vs. dB) - ${getPeriodTitle()}`,
+              color: '#8B4513',
+              font: { size: 14, weight: 'bold' }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 120,
+              title: { display: true, text: 'Decibels (dB)' }
+            }
+          }
+        },
+        plugins: [{
+          id: 'decibelValueLabels',
+          afterDatasetsDraw: (chart) => {
+            const { ctx, data } = chart;
+            ctx.save();
+            data.datasets.forEach((dataset, datasetIndex) => {
+              const meta = chart.getDatasetMeta(datasetIndex);
+              if (!meta.hidden) {
+                meta.data.forEach((element, index) => {
+                  const value = dataset.data[index];
+                  if (value > 0) {
+                    const isMax = index === maxIdx;
+                    ctx.fillStyle = isMax ? '#9C27B0' : '#8B4513';
+                    ctx.font = isMax ? 'bold 11px sans-serif' : '9px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(`${value} dB`, element.x, element.y - 8);
+                  }
+                });
+              }
+            });
+            ctx.restore();
+          }
+        }]
+      });
+      setDecibelTrendChart(chart);
+    }
   };
 
   // Get default labels based on period (only used when API doesn't provide labels)
@@ -754,6 +844,7 @@ const Analytics = () => {
           reportTrendChart: reportTrendChartRef,
           decibelChart: decibelChartRef,
           distanceChart: distanceChartRef,
+          decibelTrendChart: decibelTrendChartRef,
         });
         downloadAnalyticsPDF(dashboardData, aiSummary, getPeriodTitle(), chartImages, topLocations)
           .finally(() => setPdfLoading(false));
@@ -1109,6 +1200,16 @@ const Analytics = () => {
               {aiSummary?.summary?.totalAiReports > 0 && renderStatCard('AI Analyzed', aiSummary.summary.totalAiReports, 'psychology', '#9C27B0')}
               {aiSummary?.summary?.avgDecibel > 0 && renderStatCard('Avg Decibel', `${aiSummary.summary.avgDecibel} dB`, 'volume_up', '#2196F3')}
               {aiSummary?.summary?.totalReportable > 0 && renderStatCard('Reportable', aiSummary.summary.totalReportable, 'crisis_alert', '#F44336')}
+              {dashboardData.reportStats?.noisiestTime && dashboardData.reportStats.noisiestTime.decibel > 0 ? (
+                renderStatCard(
+                  `Noisiest ${selectedPeriod === 'daily' ? 'Hour' : selectedPeriod === 'weekly' ? 'Day' : selectedPeriod === 'monthly' ? 'Day' : 'Month'}`,
+                  `${dashboardData.reportStats.noisiestTime.label} (${dashboardData.reportStats.noisiestTime.decibel} dB)`,
+                  'volume_up',
+                  '#E74C3C'
+                )
+              ) : (
+                renderStatCard('Noisiest Time', 'N/A', 'volume_up', '#E74C3C')
+              )}
             </div>
 
             {/* Charts Section - All charts are always visible */}
@@ -1207,6 +1308,80 @@ const Analytics = () => {
                       </div>
                     )}
                   </div>
+                </div>
+
+                {/* Decibel Trend Chart — full width, tall */}
+                <div className="chart-card full-width">
+                  <div className="chart-header">
+                    <div className="chart-title">Decibel Trend (Time vs. dB)</div>
+                  </div>
+                  <div className="chart-container" style={{ height: '360px' }}>
+                    <canvas ref={decibelTrendChartRef} />
+                  </div>
+
+                  {/* Decibel Breakdown Spectrum */}
+                  {dashboardData.reportStats?.decibelTrend && dashboardData.reportStats.trendLabels && (
+                    <div className="decibel-spectrum-breakdown">
+                      <div className="spectrum-header">
+                        <span className="material-icons">bar_chart</span>
+                        <span className="spectrum-title">Decibel Spectrum &amp; Breakdown</span>
+                      </div>
+                      <div className="spectrum-grid">
+                        {dashboardData.reportStats.trendLabels.map((label, idx) => {
+                          const db = dashboardData.reportStats.decibelTrend[idx] || 0;
+                          const isNoisiest = dashboardData.reportStats.noisiestTime && 
+                                             dashboardData.reportStats.noisiestTime.decibel > 0 &&
+                                             dashboardData.reportStats.noisiestTime.label === label;
+                          
+                          let severityClass = 'db-none';
+                          let severityLabel = 'No Data';
+                          if (db >= 85) {
+                            severityClass = 'db-critical';
+                            severityLabel = 'Critical';
+                          } else if (db >= 70) {
+                            severityClass = 'db-high';
+                            severityLabel = 'High';
+                          } else if (db >= 55) {
+                            severityClass = 'db-medium';
+                            severityLabel = 'Medium';
+                          } else if (db > 0) {
+                            severityClass = 'db-low';
+                            severityLabel = 'Low';
+                          }
+
+                          return (
+                            <div key={idx} className={`spectrum-card ${severityClass} ${isNoisiest ? 'is-noisiest' : ''}`}>
+                              {isNoisiest && (
+                                <div className="peak-badge-container">
+                                  <span className="material-icons peak-icon">star</span>
+                                  <span className="peak-text">PEAK</span>
+                                </div>
+                              )}
+                              <div className="spectrum-card-time">{label}</div>
+                              <div className="spectrum-card-db">
+                                {db > 0 ? `${db} dB` : '—'}
+                              </div>
+                              {db > 0 && dashboardData.reportStats.noisiestStreets && dashboardData.reportStats.noisiestStreets[idx] && dashboardData.reportStats.noisiestStreets[idx] !== 'N/A' && (
+                                <div className="spectrum-card-street" title={`Noisiest Location: ${dashboardData.reportStats.noisiestStreets[idx]}`}>
+                                  <span className="material-icons street-icon">place</span>
+                                  <span className="street-name">{dashboardData.reportStats.noisiestStreets[idx]}</span>
+                                </div>
+                              )}
+                              <div className="spectrum-card-severity">
+                                <span className={`severity-pill ${severityClass}`}>{severityLabel}</span>
+                              </div>
+                              <div className="spectrum-progress-bar">
+                                <div 
+                                  className={`progress-fill ${severityClass}`} 
+                                  style={{ width: `${Math.min(100, Math.max(0, (db / 120) * 100))}%` }}
+                                ></div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

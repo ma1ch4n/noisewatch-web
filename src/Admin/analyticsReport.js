@@ -319,6 +319,7 @@ export async function generateAnalyticsPDF(data, aiSummary, periodTitle, chartIm
   const chartDefs = [
     { key: 'userChart', label: 'User & Report Activity', h: 75 },
     { key: 'reportTrendChart', label: 'Report Trend', h: 75 },
+    { key: 'decibelTrendChart', label: 'Decibel Trend (Time vs. dB)', h: 75 },
     { key: 'userTypeChart', label: 'User Distribution', h: 70 },
     { key: 'reportStatusChart', label: 'Report Status', h: 70 },
     { key: 'noiseLevelChart', label: 'Noise Level Distribution', h: 70 },

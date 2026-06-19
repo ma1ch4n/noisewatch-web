@@ -15,6 +15,7 @@ import Heatmap from './Admin/Heatmap';
 import DeviceManagement from './Admin/DeviceManagement';
 import ProtectedRoute from './ProtectedRoute';
 import API_BASE_URL from './utils/api';
+import GlobalNotificationManager from './Admin/GlobalNotificationManager';
 import './App.css';
 
 // ── Keep-alive ping — prevents Render free-tier cold starts ──────────────────
@@ -35,6 +36,7 @@ function App() {
   return (
     <Router>
       <div className="App">
+        <GlobalNotificationManager />
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={<Login />} />
