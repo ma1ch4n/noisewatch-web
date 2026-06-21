@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>NOISEWATCH Control Flow Diagram (CFD)</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#F5F0E8; font-family:'Segoe UI',sans-serif; }
+header { background:linear-gradient(135deg,#3E2C23,#8B4513); color:white; padding:14px 24px; }
+header h1 { font-size:17px; font-weight:800; }
+header p  { font-size:11px; color:rgba(255,255,255,0.65); margin-top:2px; }
+#wrap { padding:20px; }
+svg { display:block; margin:0 auto; background:white; border-radius:12px;
+      box-shadow:0 4px 20px rgba(62,44,35,0.15); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOISEWATCH — Control Flow Diagram (CFD)</h1>
+  <p>Control Signals · Triggers · CSPEC Decision Logic · Action Events</p>
+</header>
+<div id="wrap">
+<svg width="1100" height="780" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a"  markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#555"/></marker>
+  <marker id="ab" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#8B4513"/></marker>
+  <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#C0392B"/></marker>
+  <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#2E7D32"/></marker>
+  <marker id="au" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#1565C0"/></marker>
+  <marker id="ad" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#DAA520"/></marker>
+</defs>
+
+<!-- background -->
+<rect x="10" y="10" width="1080" height="760" rx="10" fill="#FDFAF5" stroke="#E8DDD0" stroke-width="1"/>
+
+<!-- ═══ COLUMN 1: CONTROL INPUTS / TRIGGERS (LEFT) ═══ -->
+<!-- E1: Audio Uploaded -->
+<rect x="30" y="100" width="200" height="44" rx="4" fill="#FFF0F0" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="130" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#C0392B">E1: Audio File Uploaded</text>
+<text x="130" y="134" text-anchor="middle" font-size="9.5" fill="#C0392B">Mobile App User Trigger</text>
+
+<!-- E2: Decibel Logged -->
+<rect x="30" y="220" width="200" height="44" rx="4" fill="#FFF0F0" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="130" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#C0392B">E2: Decibel Logged</text>
+<text x="130" y="254" text-anchor="middle" font-size="9.5" fill="#C0392B">IoT Node Telemetry Stream</text>
+
+<!-- E3: New Forum Post -->
+<rect x="30" y="350" width="200" height="44" rx="4" fill="#FFF0F0" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="130" y="370" text-anchor="middle" font-size="11" font-weight="700" fill="#C0392B">E3: New Post Created</text>
+<text x="130" y="384" text-anchor="middle" font-size="9.5" fill="#C0392B">Forum / Chat Activity Event</text>
+
+<!-- E4: Admin Moderation Flag -->
+<rect x="30" y="480" width="200" height="44" rx="4" fill="#FFF0F0" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="130" y="500" text-anchor="middle" font-size="11" font-weight="700" fill="#C0392B">E4: Moderate Requested</text>
+<text x="130" y="514" text-anchor="middle" font-size="9.5" fill="#C0392B">Admin Flag Trigger</text>
+
+<!-- E5: Report Status marked Resolved -->
+<rect x="30" y="610" width="200" height="44" rx="4" fill="#FFF0F0" stroke="#C0392B" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="130" y="630" text-anchor="middle" font-size="11" font-weight="700" fill="#C0392B">E5: Report Resolved</text>
+<text x="130" y="644" text-anchor="middle" font-size="9.5" fill="#C0392B">Officer Actions Event</text>
+
+
+<!-- ═══ COLUMN 2: CSPEC DECISION LOGIC (MIDDLE) ═══ -->
+<!-- CS1: Threshold Evaluator -->
+<rect x="430" y="218" width="210" height="48" rx="6" fill="#FEF9E7" stroke="#D4AC0D" stroke-width="2"/>
+<text x="535" y="238" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7D6608">CS1: Threshold Evaluator</text>
+<text x="535" y="253" text-anchor="middle" font-size="9.5" fill="#7D6608">Decibel Band Validation</text>
+
+<!-- CS2: AI Chatbot Responder -->
+<rect x="430" y="348" width="210" height="48" rx="6" fill="#FEF9E7" stroke="#D4AC0D" stroke-width="2"/>
+<text x="535" y="368" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7D6608">CS2: AI Chatbot Responder</text>
+<text x="535" y="383" text-anchor="middle" font-size="9.5" fill="#7D6608">Decider AI Query Evaluation</text>
+
+<!-- CS3: Content Moderator -->
+<rect x="430" y="478" width="210" height="48" rx="6" fill="#FEF9E7" stroke="#D4AC0D" stroke-width="2"/>
+<text x="535" y="498" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7D6608">CS3: Content Moderator</text>
+<text x="535" y="513" text-anchor="middle" font-size="9.5" fill="#7D6608">Guidelines Validation</text>
+
+<!-- CS4: Push Notification Router -->
+<rect x="430" y="608" width="210" height="48" rx="6" fill="#FEF9E7" stroke="#D4AC0D" stroke-width="2"/>
+<text x="535" y="628" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7D6608">CS4: Push Notif Router</text>
+<text x="535" y="643" text-anchor="middle" font-size="9.5" fill="#7D6608">Routing Rules Engine</text>
+
+
+<!-- ═══ COLUMN 3: ACTIVATED PROCESSES / ACTIONS (RIGHT) ═══ -->
+<!-- A1: Start ML pipeline -->
+<rect x="850" y="100" width="220" height="44" rx="4" fill="#EBF5FB" stroke="#2980B9" stroke-width="1.8"/>
+<text x="960" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">A1: Start P2 ML Pipeline</text>
+<text x="960" y="134" text-anchor="middle" font-size="9.5" fill="#2980B9">Processes YAMNet audio</text>
+
+<!-- A2: Push Notification / Alert -->
+<rect x="850" y="220" width="220" height="44" rx="4" fill="#EBF5FB" stroke="#2980B9" stroke-width="1.8"/>
+<text x="960" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">A2: Push Decibel Alert</text>
+<text x="960" y="254" text-anchor="middle" font-size="9.5" fill="#2980B9">Dispatches Expo Notifications</text>
+
+<!-- A3: AI Auto Reply -->
+<rect x="850" y="350" width="220" height="44" rx="4" fill="#EBF5FB" stroke="#2980B9" stroke-width="1.8"/>
+<text x="960" y="370" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">A3: Generate AI Auto-Reply</text>
+<text x="960" y="384" text-anchor="middle" font-size="9.5" fill="#2980B9">Publishes Decider AI reply</text>
+
+<!-- A4: Delete Post -->
+<rect x="850" y="480" width="220" height="44" rx="4" fill="#EBF5FB" stroke="#2980B9" stroke-width="1.8"/>
+<text x="960" y="500" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">A4: Flag Post &amp; Log infraction</text>
+<text x="960" y="514" text-anchor="middle" font-size="9.5" fill="#2980B9">Flags post in D3 &amp; logs user</text>
+
+<!-- A5: Update Report Status -->
+<rect x="850" y="610" width="220" height="44" rx="4" fill="#EBF5FB" stroke="#2980B9" stroke-width="1.8"/>
+<text x="960" y="630" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">A5: Update Report Status</text>
+<text x="960" y="644" text-anchor="middle" font-size="9.5" fill="#2980B9">Sets DB status to 'resolved'</text>
+
+
+<!-- ═══ CONTROL & ACTION FLOW PATHS ═══ -->
+<!-- E1 → A1: Execute Pipeline -->
+<line x1="230" y1="122" x2="842" y2="122" stroke="#555" stroke-dasharray="5,3" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="475" y="113" width="120" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="535" y="125" text-anchor="middle" font-size="9.5" fill="#333">Trigger: Parse Uploads</text>
+
+<!-- E2 → CS1: Telemetry logged -->
+<line x1="230" y1="242" x2="422" y2="242" stroke="#C0392B" stroke-dasharray="5,3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="270" y="233" width="120" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="330" y="245" text-anchor="middle" font-size="9.5" fill="#C0392B">Control: Telemetry Stream</text>
+
+<!-- CS1 → A2 (decibel > threshold) -->
+<line x1="640" y1="232" x2="842" y2="232" stroke="#1565C0" stroke-width="1.5" marker-end="url(#au)"/>
+<rect x="670" y="222" width="140" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="740" y="234" text-anchor="middle" font-size="9.5" fill="#1565C0">[dB &gt; Threshold (e.g. 75dB)]</text>
+
+<!-- CS1 → A5 (decibel <= threshold) -> Down lane vertical highway x=760 -->
+<path d="M640,248 L760,248 L760,622 L842,622" stroke="#1565C0" stroke-width="1.5" fill="none" marker-end="url(#au)"/>
+<rect x="670" y="249" width="140" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="740" y="261" text-anchor="middle" font-size="9.5" fill="#1565C0">[dB &le; Threshold (Standard)]</text>
+
+<!-- E3 → CS2: Forum Activity -->
+<line x1="230" y1="372" x2="422" y2="372" stroke="#C0392B" stroke-dasharray="5,3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="270" y="363" width="120" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="330" y="375" text-anchor="middle" font-size="9.5" fill="#C0392B">Control: Post Created</text>
+
+<!-- CS2 → A3: Trigger AI reply -->
+<line x1="640" y1="372" x2="842" y2="372" stroke="#1565C0" stroke-width="1.5" marker-end="url(#au)"/>
+<rect x="675" y="363" width="130" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="740" y="375" text-anchor="middle" font-size="9.5" fill="#1565C0">[Triggers Chatbot Response]</text>
+
+<!-- E4 → CS3: Mod flag -->
+<line x1="230" y1="502" x2="422" y2="502" stroke="#C0392B" stroke-dasharray="5,3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="270" y="493" width="120" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="330" y="505" text-anchor="middle" font-size="9.5" fill="#C0392B">Control: Moderation flag</text>
+
+<!-- CS3 → A4: Delete post -->
+<line x1="640" y1="502" x2="842" y2="502" stroke="#1565C0" stroke-width="1.5" marker-end="url(#au)"/>
+<rect x="675" y="493" width="130" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="740" y="505" text-anchor="middle" font-size="9.5" fill="#1565C0">[Violation Confirmed]</text>
+
+<!-- E5 → CS4: Status update -->
+<line x1="230" y1="632" x2="422" y2="632" stroke="#C0392B" stroke-dasharray="5,3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="270" y="623" width="120" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="330" y="635" text-anchor="middle" font-size="9.5" fill="#C0392B">Control: Action completed</text>
+
+<!-- CS4 → A5: Resolve report -->
+<line x1="640" y1="632" x2="842" y2="632" stroke="#1565C0" stroke-width="1.5" marker-end="url(#au)"/>
+<rect x="690" y="623" width="100" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="740" y="635" text-anchor="middle" font-size="9.5" fill="#1565C0">Update status in DB</text>
+
+<!-- CS4 → A2: Dispatch notification -> Up lane vertical highway x=700 -->
+<path d="M640,648 L700,648 L700,248 L842,248" stroke="#1565C0" stroke-width="1.5" fill="none" marker-end="url(#au)"/>
+<rect x="660" y="649" width="120" height="18" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="720" y="661" text-anchor="middle" font-size="9.5" fill="#1565C0">Trigger: Dispatch alert</text>
+
+
+<!-- ═══ LEGEND ═══ -->
+<rect x="20" y="685" width="1060" height="80" rx="8" fill="#F5F0E8" stroke="#E8DDD0" stroke-width="1"/>
+<text x="550" y="703" text-anchor="middle" font-size="11" font-weight="700" fill="#5D1A00">CFD LEGEND</text>
+
+<rect x="40" y="720" width="170" height="28" rx="2" fill="#FFF0F0" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="125" y="737" text-anchor="middle" font-size="9.5" fill="#C0392B">Control Signal / Trigger Input</text>
+
+<rect x="250" y="720" width="170" height="28" rx="2" fill="#FEF9E7" stroke="#D4AC0D" stroke-width="1.5"/>
+<text x="335" y="737" text-anchor="middle" font-size="9.5" fill="#7D6608">CSPEC Decision Evaluator</text>
+
+<rect x="460" y="720" width="170" height="28" rx="2" fill="#EBF5FB" stroke="#2980B9" stroke-width="1.5"/>
+<text x="545" y="737" text-anchor="middle" font-size="9.5" fill="#1B4F72">Activated Process / Action</text>
+
+<line x1="680" y1="734" x2="720" y2="734" stroke="#555" stroke-dasharray="5,3" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="730" y="738" font-size="9.5" fill="#5D1A00">Control Flow (Signals)</text>
+
+<line x1="880" y1="734" x2="920" y2="734" stroke="#1565C0" stroke-width="1.8" marker-end="url(#au)"/>
+<text x="930" y="738" font-size="9.5" fill="#0D47A1">Action Flow (Triggers)</text>
+
+</svg>
+</div>
+</body>
+</html>

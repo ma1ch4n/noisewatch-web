@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>NOISEWATCH DFD Level 0 (Context Diagram)</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#F5F0E8; font-family:'Segoe UI',sans-serif; }
+header { background:linear-gradient(135deg,#3E2C23,#8B4513); color:white; padding:14px 24px; }
+header h1 { font-size:17px; font-weight:800; }
+header p  { font-size:11px; color:rgba(255,255,255,0.65); margin-top:2px; }
+#wrap { padding:20px; }
+svg { display:block; margin:0 auto; background:white; border-radius:12px;
+      box-shadow:0 4px 20px rgba(62,44,35,0.15); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOISEWATCH — Data Flow Diagram Level 0 (Context Diagram)</h1>
+  <p>System Boundary · External Entities · High-Level Data Flows</p>
+</header>
+<div id="wrap">
+<svg width="1100" height="600" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a"  markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#555"/></marker>
+  <marker id="ab" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#8B4513"/></marker>
+  <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#C0392B"/></marker>
+  <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#2E7D32"/></marker>
+  <marker id="au" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" fill="#1565C0"/></marker>
+</defs>
+
+<!-- background -->
+<rect x="10" y="10" width="1080" height="580" rx="10" fill="#FDFAF5" stroke="#E8DDD0" stroke-width="1"/>
+
+<!-- ═══ EXTERNAL ENTITIES ═══ -->
+<!-- User Mobile App (Left) -->
+<rect x="50" y="275" width="130" height="50" rx="2" fill="#FFF3E0" stroke="#8B4513" stroke-width="2"/>
+<line x1="58" y1="275" x2="58" y2="325" stroke="#8B4513" stroke-width="2"/>
+<text x="105" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#5D1A00">User</text>
+<text x="105" y="312" text-anchor="middle" font-size="10" fill="#8B4513">Mobile App</text>
+
+<!-- Raspberry Pi (Top Right) -->
+<rect x="910" y="160" width="130" height="50" rx="2" fill="#F0FFF4" stroke="#2E7D32" stroke-width="2"/>
+<line x1="918" y1="160" x2="918" y2="210" stroke="#2E7D32" stroke-width="2"/>
+<text x="970" y="181" text-anchor="middle" font-size="12" font-weight="700" fill="#1B5E20">Raspberry Pi</text>
+<text x="970" y="197" text-anchor="middle" font-size="10" fill="#2E7D32">Prototype Node</text>
+
+<!-- Admin Web Dashboard (Bottom Right) -->
+<rect x="910" y="390" width="130" height="50" rx="2" fill="#FFF0F0" stroke="#C0392B" stroke-width="2"/>
+<line x1="918" y1="390" x2="918" y2="440" stroke="#C0392B" stroke-width="2"/>
+<text x="970" y="411" text-anchor="middle" font-size="12" font-weight="700" fill="#C0392B">Admin</text>
+<text x="970" y="427" text-anchor="middle" font-size="10" fill="#C0392B">Web Dashboard</text>
+
+
+<!-- ═══ CENTRAL PROCESS (SYSTEM BOUNDARY) ═══ -->
+<!-- P0: NOISEWATCH Core System -->
+<ellipse cx="550" cy="300" rx="160" ry="55" fill="#FFF9F0" stroke="#8B4513" stroke-width="2.5"/>
+<text x="550" y="285" text-anchor="middle" font-size="12" font-weight="700" fill="#8B4513">P0</text>
+<text x="550" y="304" text-anchor="middle" font-size="16" font-weight="800" fill="#3E2C23">NOISEWATCH</text>
+<text x="550" y="322" text-anchor="middle" font-size="11" fill="#555">Core Integrated System</text>
+
+
+<!-- ═══ DATA FLOWS (USER MOBILE APP) ═══ -->
+<!-- User → P0: Credentials, Reports, Forums -->
+<path d="M180,290 L395,290" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
+<rect x="200" y="268" width="170" height="20" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="285" y="282" text-anchor="middle" font-size="9.5" fill="#5D1A00">Credentials · Report Data · Forum Posts</text>
+
+<!-- P0 → User: Sessions, Notifs, AI Replies -->
+<path d="M395,310 L180,310" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
+<rect x="200" y="312" width="170" height="20" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="285" y="326" text-anchor="middle" font-size="9.5" fill="#5D1A00">Session Status · Notifs · Chatbot Answers</text>
+
+
+<!-- ═══ DATA FLOWS (RASPBERRY PI NODE) ═══ -->
+<!-- Pi → P0: Audio Stream & Coordinates -->
+<path d="M910,185 L580,185 L580,242" stroke="#2E7D32" stroke-width="1.6" fill="none" marker-end="url(#ag)"/>
+<rect x="670" y="173" width="160" height="20" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="750" y="187" text-anchor="middle" font-size="9.5" fill="#1B5E20">Continuous Audio + IoT Telemetry</text>
+
+
+<!-- ═══ DATA FLOWS (ADMIN WEB DASHBOARD) ═══ -->
+<!-- Admin → P0: Moderate / Manage -->
+<path d="M910,405 L705,405 L705,335" stroke="#C0392B" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="740" y="393" width="130" height="20" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="805" y="407" text-anchor="middle" font-size="9.5" fill="#C0392B">Moderation Commands</text>
+
+<!-- P0 → Admin: Analytics & Flagged Content -->
+<path d="M685,348 L685,425 L910,425" stroke="#C0392B" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+<rect x="730" y="428" width="150" height="20" rx="2" fill="white" stroke="#E8DDD0" stroke-width="0.5" opacity="0.95"/>
+<text x="805" y="442" text-anchor="middle" font-size="9.5" fill="#C0392B">Analytics Charts & Moderation Feed</text>
+
+
+<!-- ═══ LEGEND ═══ -->
+<rect x="20" y="490" width="1060" height="80" rx="8" fill="#F5F0E8" stroke="#E8DDD0" stroke-width="1"/>
+<text x="550" y="508" text-anchor="middle" font-size="11" font-weight="700" fill="#5D1A00">LEGEND</text>
+
+<rect x="135" y="525" width="70" height="28" rx="2" fill="#FFF3E0" stroke="#8B4513" stroke-width="1.5"/>
+<line x1="141" y1="525" x2="141" y2="553" stroke="#8B4513" stroke-width="1.5"/>
+<text x="171" y="542" text-anchor="middle" font-size="9.5" fill="#5D1A00">External Entity</text>
+
+<ellipse cx="330" cy="539" rx="55" ry="16" fill="#FFF9F0" stroke="#8B4513" stroke-width="1.5"/>
+<text x="330" y="543" text-anchor="middle" font-size="9.5" fill="#5D1A00">Central Process</text>
+
+<line x1="480" y1="539" x2="520" y2="539" stroke="#8B4513" stroke-width="1.8" marker-end="url(#ab)"/>
+<text x="530" y="543" font-size="9.5" fill="#5D1A00">User / Mobile flow</text>
+
+<line x1="680" y1="539" x2="720" y2="539" stroke="#2E7D32" stroke-width="1.8" marker-end="url(#ag)"/>
+<text x="730" y="543" font-size="9.5" fill="#1B5E20">Raspberry Pi flow</text>
+
+<line x1="880" y1="539" x2="920" y2="539" stroke="#C0392B" stroke-width="1.8" marker-end="url(#ar)"/>
+<text x="930" y="543" font-size="9.5" fill="#C0392B">Admin Web flow</text>
+
+</svg>
+</div>
+</body>
+</html>

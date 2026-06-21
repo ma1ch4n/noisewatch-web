@@ -45,10 +45,10 @@ function getMarkerStyle(count) {
 }
 
 const LEGEND = [
-  { color: '#FFC107', label: 'Low',      desc: '1 report (< 55 dB)'    },
-  { color: '#FF9800', label: 'Medium',   desc: '2 reports (55–69 dB)'   },
-  { color: '#D32F2F', label: 'High',     desc: '3–4 reports (70–84 dB)' },
-  { color: '#8E24AA', label: 'Critical', desc: '5+ reports (≥ 85 dB)'  }, // Violet
+  { color: '#FFC107', label: 'Low',      desc: '< 55 dB'    },
+  { color: '#FF9800', label: 'Medium',   desc: '55–69 dB'   },
+  { color: '#D32F2F', label: 'High',     desc: '70–84 dB' },
+  { color: '#8E24AA', label: 'Critical', desc: '≥ 85 dB'  }, // Violet
 ];
 
 // ── Load Leaflet CSS + JS from CDN once ───────────────────────────────────────
@@ -542,14 +542,21 @@ const Heatmap = () => {
 
           {/* Legend */}
           <div className="hm-legend">
-            <div className="hm-legend-title">Noise Levels</div>
-            {LEGEND.map((l) => (
-              <div key={l.label} className="hm-legend-item">
-                <span className="hm-legend-dot" style={{ background: l.color }} />
-                <span className="hm-legend-label">{l.label}</span>
-                <span className="hm-legend-desc">({l.desc})</span>
-              </div>
-            ))}
+            <div className="hm-legend-title">
+              <span className="material-icons hm-legend-icon">bar_chart</span>
+              Noise Levels
+            </div>
+            <div className="hm-legend-list">
+              {LEGEND.map((l) => (
+                <div key={l.label} className="hm-legend-item">
+                  <div className="hm-legend-left">
+                    <span className="hm-legend-dot" style={{ background: l.color, boxShadow: `0 0 6px ${l.color}` }} />
+                    <span className="hm-legend-label">{l.label}</span>
+                  </div>
+                  <span className="hm-legend-desc">{l.desc}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* FABs */}

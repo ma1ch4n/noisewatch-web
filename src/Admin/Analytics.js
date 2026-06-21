@@ -20,6 +20,12 @@ const Analytics = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [fetchError, setFetchError] = useState(null);
 
+  // States for detailed spectrum card analysis modal
+  const [selectedSpectrumCard, setSelectedSpectrumCard] = useState(null);
+  const [modalReports, setModalReports] = useState([]);
+  const [modalLoading, setModalLoading] = useState(false);
+  const [modalError, setModalError] = useState(null);
+
   // Refs for charts
   const userChartRef = useRef(null);
   const userTypeChartRef = useRef(null);
@@ -827,6 +833,147 @@ const Analytics = () => {
     }
   };
 
+  const getReportsForLabel = (reportsList, label, period) => {
+    return reportsList.filter(report => {
+      const date = new Date(report.createdAt);
+      if (isNaN(date.getTime())) return false;
+      
+      if (period === 'daily') {
+        const hour = date.getHours();
+        const utcHour = date.getUTCHours();
+        const formatHour = (h) => h === 0 ? '12 AM' : h === 12 ? '12 PM' : h < 12 ? `${h} AM` : `${h - 12} PM`;
+        return formatHour(hour) === label || formatHour(utcHour) === label;
+      }
+      if (period === 'weekly') {
+        const localW = date.toLocaleDateString('en-US', { weekday: 'short' });
+        const utcW = date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+        return localW === label || utcW === label;
+      }
+      if (period === 'monthly') {
+        const localDay = `${date.getDate()}`;
+        const utcDay = `${date.getUTCDate()}`;
+        const localMD = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const utcMD = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        return localDay === label || utcDay === label || localMD === label || utcMD === label;
+      }
+      if (period === 'yearly') {
+        const localM = date.toLocaleDateString('en-US', { month: 'short' });
+        const utcM = date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+        return localM === label || utcM === label;
+      }
+      if (period === 'custom') {
+        const localMD = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const utcMD = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        return localMD === label || utcMD === label;
+      }
+      return false;
+    });
+  };
+
+  const handleSpectrumCardClick = async (label, db, severityLabel, severityClass, isNoisiest, idx) => {
+    const street = dashboardData.reportStats.noisiestStreets?.[idx] || 'Unknown Location';
+    setSelectedSpectrumCard({ label, db, severityLabel, severityClass, isNoisiest, street, idx });
+    setModalLoading(true);
+    setModalError(null);
+    setModalReports([]);
+
+    try {
+      const token = localStorage.getItem('userToken');
+      if (!token) {
+        setModalError('Authentication required.');
+        setModalLoading(false);
+        return;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/reports/get-report`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch reports details: HTTP ${response.status}`);
+      }
+
+      const allReports = await response.json();
+      
+      // Filter reports within dashboard's active dateRange
+      const startTime = new Date(dashboardData.dateRange.start).getTime();
+      const endTime = new Date(dashboardData.dateRange.end).getTime();
+      const reportsInPeriod = allReports.filter(report => {
+        const time = new Date(report.createdAt).getTime();
+        return time >= startTime && time <= endTime;
+      });
+
+      console.log(`📊 Filtered reports for period date range [${new Date(startTime).toLocaleString()} - ${new Date(endTime).toLocaleString()}]: found ${reportsInPeriod.length} out of ${allReports.length} total reports.`);
+
+      const matched = getReportsForLabel(reportsInPeriod, label, selectedPeriod);
+      console.log(`🔍 Matched label "${label}" (period: ${selectedPeriod}): found ${matched.length} reports.`);
+
+      setModalReports(matched);
+    } catch (err) {
+      console.error('Error fetching reports for modal:', err);
+      setModalError(err.message || 'Failed to load detailed reports.');
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const generateNarrativeSummary = () => {
+    if (!selectedSpectrumCard || modalReports.length === 0) return '';
+    const { label, db, severityLabel, isNoisiest, street } = selectedSpectrumCard;
+    const totalReports = modalReports.length;
+    const peakDb = Math.max(...modalReports.map(r => r.averageDecibel || r.ai_decibel || 0), 0);
+    
+    const categoryCounts = {};
+    modalReports.forEach(r => {
+      const cat = r.reason || 'General Noise';
+      categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    });
+    const sortedCategories = Object.entries(categoryCounts).sort((a,b) => b[1] - a[1]);
+    const dominantCategory = sortedCategories[0]?.[0] || 'Unknown Source';
+
+    const mobileCount = modalReports.filter(r => r.source === 'mobile').length;
+    const hardwareCount = modalReports.filter(r => r.source === 'hardware' || r.deviceId).length;
+
+    let text = `Sa time block na ${label}, nakapagtala ng average decibel level na ${db} dB (${severityLabel}). `;
+    
+    if (isNoisiest) {
+      text += `Ito ang itinalagang PEAK o pinakamaingay na oras sa buong yugto (period) na ito, kung saan ang pinakamataas na decibel (Peak dB) na na-record ay umabot sa ${peakDb} dB. `;
+    } else {
+      text += `Ang pinakamataas na peak decibel na na-record sa oras na ito ay umabot sa ${peakDb} dB. `;
+    }
+
+    text += `May kabuuang ${totalReports} noise report ang natanggap sa lokasyon ng ${street}. `;
+
+    if (dominantCategory) {
+      text += `Ayon sa AI Audio Analysis, ang pangunahing sanhi ng ingay ay ${dominantCategory}. `;
+    }
+
+    if (mobileCount > 0 && hardwareCount > 0) {
+      text += `Ang mga ulat na ito ay nagmula sa parehong mga residente (${mobileCount} mobile app submissions) at mga IoT sensors (${hardwareCount} hardware devices).`;
+    } else if (mobileCount > 0) {
+      text += `Ang lahat ng ${totalReports} ulat ay isinumite ng mga residente gamit ang mobile app, na nagpapahiwatig ng aktibong pagrereklamo o feedback mula sa komunidad.`;
+    } else if (hardwareCount > 0) {
+      text += `Ang lahat ng ulat ay awtomatikong na-detect at na-upload ng ating ${hardwareCount} IoT Hardware Decibel Node na nakakalat sa nasabing kalye.`;
+    }
+
+    return text;
+  };
+
+  const getCategoryBreakdown = () => {
+    if (modalReports.length === 0) return [];
+    const categoryCounts = {};
+    modalReports.forEach(r => {
+      const cat = r.reason || 'General Noise';
+      categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    });
+    return Object.entries(categoryCounts)
+      .map(([category, count]) => ({ category, count }))
+      .sort((a, b) => b.count - a.count);
+  };
+
   const openDrawer = () => setDrawerVisible(true);
   const closeDrawer = () => setDrawerVisible(false);
 
@@ -1349,8 +1496,13 @@ const Analytics = () => {
                             severityLabel = 'Low';
                           }
 
+                          const hasData = db > 0;
                           return (
-                            <div key={idx} className={`spectrum-card ${severityClass} ${isNoisiest ? 'is-noisiest' : ''}`}>
+                            <div 
+                              key={idx} 
+                              className={`spectrum-card ${severityClass} ${isNoisiest ? 'is-noisiest' : ''} ${hasData ? 'has-data' : ''}`}
+                              onClick={() => hasData && handleSpectrumCardClick(label, db, severityLabel, severityClass, isNoisiest, idx)}
+                            >
                               {isNoisiest && (
                                 <div className="peak-badge-container">
                                   <span className="material-icons peak-icon">star</span>
@@ -1405,6 +1557,180 @@ const Analytics = () => {
         )}
       </div>
 
+
+      {/* Spectrum Card Detailed Analysis Modal */}
+      {selectedSpectrumCard && (
+        <div className="analysis-modal-backdrop" onClick={() => setSelectedSpectrumCard(null)}>
+          <div className="analysis-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="analysis-modal-header">
+              <div className="analysis-modal-title-group">
+                <span className="material-icons analysis-header-icon">analytics</span>
+                <div>
+                  <h3 className="analysis-modal-title">Detailed Analysis ({selectedSpectrumCard.label})</h3>
+                  <div className="analysis-modal-subtitle">
+                    {selectedSpectrumCard.isNoisiest ? '🔥 PEAK NOISE PERIOD' : 'Hourly Breakdown Details'}
+                  </div>
+                </div>
+              </div>
+              <button className="analysis-modal-close" onClick={() => setSelectedSpectrumCard(null)}>×</button>
+            </div>
+
+            {modalLoading ? (
+              <div className="analysis-modal-loading">
+                <div className="loading-spinner"></div>
+                <div>Fetching and analyzing report details...</div>
+              </div>
+            ) : modalError ? (
+              <div className="analysis-modal-error">
+                <span className="material-icons">error</span>
+                <div>{modalError}</div>
+              </div>
+            ) : (
+              <div className="analysis-modal-body">
+                {/* Highlights Row */}
+                <div className="analysis-highlights">
+                  <div className="highlight-card">
+                    <span className="highlight-label">Avg Decibel</span>
+                    <span className={`highlight-value text-${selectedSpectrumCard.severityClass}`}>{selectedSpectrumCard.db} dB</span>
+                    <span className={`severity-badge ${selectedSpectrumCard.severityClass}`}>{selectedSpectrumCard.severityLabel}</span>
+                  </div>
+                  <div className="highlight-card">
+                    <span className="highlight-label">Primary Location</span>
+                    <span className="highlight-value street-val" title={selectedSpectrumCard.street}>{selectedSpectrumCard.street}</span>
+                    <span className="highlight-sub">Noisiest Street</span>
+                  </div>
+                  <div className="highlight-card">
+                    <span className="highlight-label">Total Reports</span>
+                    <span className="highlight-value">{modalReports.length}</span>
+                    <span className="highlight-sub">Complaints Filed</span>
+                  </div>
+                </div>
+
+                {/* Narrative Summary */}
+                <div className="analysis-section narrative-section">
+                  <h4 className="section-title">
+                    <span className="material-icons">description</span>
+                    Automated Analysis Summary
+                  </h4>
+                  <div className="narrative-content">
+                    {generateNarrativeSummary()}
+                  </div>
+                </div>
+
+                <div className="analysis-row-grid">
+                  {/* Category Distribution */}
+                  <div className="analysis-section">
+                    <h4 className="section-title">
+                      <span className="material-icons">category</span>
+                      Noise Category Breakdown
+                    </h4>
+                    {getCategoryBreakdown().length > 0 ? (
+                      <div className="bar-list">
+                        {getCategoryBreakdown().map((item, i) => (
+                          <div key={i} className="bar-list-item">
+                            <div className="bar-info">
+                              <span className="bar-name">{item.category}</span>
+                              <span className="bar-count">{item.count} report{item.count > 1 ? 's' : ''}</span>
+                            </div>
+                            <div className="bar-track">
+                              <div 
+                                className="bar-fill" 
+                                style={{ 
+                                  width: `${(item.count / modalReports.length) * 100}%`,
+                                  backgroundColor: '#8B4513'
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="no-data-sub">No category information available.</div>
+                    )}
+                  </div>
+
+                  {/* Sources Distribution */}
+                  <div className="analysis-section">
+                    <h4 className="section-title">
+                      <span className="material-icons">devices</span>
+                      Reporting Sources
+                    </h4>
+                    <div className="sources-distribution">
+                      <div className="source-stat">
+                        <span className="material-icons source-icon">phone_android</span>
+                        <div className="source-details">
+                          <span className="source-count">{modalReports.filter(r => r.source === 'mobile').length}</span>
+                          <span className="source-name">Mobile Apps</span>
+                        </div>
+                      </div>
+                      <div className="source-stat">
+                        <span className="material-icons source-icon">router</span>
+                        <div className="source-details">
+                          <span className="source-count">{modalReports.filter(r => r.source === 'hardware' || r.deviceId).length}</span>
+                          <span className="source-name">Hardware Nodes</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* List of Reports */}
+                <div className="analysis-section reports-list-section">
+                  <h4 className="section-title">
+                    <span className="material-icons">list_alt</span>
+                    Reports Received ({modalReports.length})
+                  </h4>
+                  <div className="reports-table-wrap">
+                    {modalReports.length > 0 ? (
+                      <table className="reports-table">
+                        <thead>
+                          <tr>
+                            <th>Time</th>
+                            <th>dB</th>
+                            <th>Category</th>
+                            <th>Street</th>
+                            <th>Source</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {modalReports.map((report, i) => {
+                            const timeStr = report.createdAt 
+                              ? new Date(report.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+                              : 'N/A';
+                            const dbVal = report.averageDecibel || report.ai_decibel || '—';
+                            const isHardware = report.source === 'hardware' || !!report.deviceId;
+                            return (
+                              <tr key={report._id || i}>
+                                <td className="time-col">{timeStr}</td>
+                                <td className={`db-col db-${report.noiseLevel || 'yellow'}`}>{dbVal} dB</td>
+                                <td className="cat-col" title={report.reason}>{report.reason}</td>
+                                <td className="street-col" title={report.location?.address?.street || report.location_address_street || 'Local Area'}>
+                                  {report.location?.address?.street || report.location_address_street || 'Local Area'}
+                                </td>
+                                <td className="src-col">
+                                  {isHardware ? '📟 Hardware' : '📱 Mobile'}
+                                </td>
+                                <td className="status-col">
+                                  <span className={`status-badge-inline ${report.status}`}>
+                                    {report.status}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    ) : (
+                      <div className="no-data-sub">No reports found matching this time block.</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Custom Drawer */}
       {drawerVisible && (

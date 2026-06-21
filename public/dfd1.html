@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -111,25 +111,25 @@ svg { display:block; margin:0 auto; background:white; border-radius:12px;
 <rect x="220" y="145" width="90" height="14" rx="2" fill="white" opacity="0.92"/>
 <text x="265" y="156" text-anchor="middle" font-size="10" fill="#5D1A00">Session + Notifs</text>
 
-<!-- User → P3: Submit Report (down left side then right) -->
-<path d="M83,154 L83,320 L438,320" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
-<rect x="40" y="228" width="68" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="74" y="239" text-anchor="middle" font-size="10" fill="#5D1A00">Submit Report</text>
+<!-- User → P3: Submit Report (routed above P4 to avoid overlap) -->
+<path d="M120,154 L120,200 L450,200 L450,283" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
+<rect x="247" y="193" width="76" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="285" y="204" text-anchor="middle" font-size="10" fill="#5D1A00">Submit Report</text>
 
-<!-- P3 → User: Report Status -->
-<path d="M438,334 L93,334 L93,156" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
-<rect x="200" y="335" width="76" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="238" y="346" text-anchor="middle" font-size="10" fill="#5D1A00">Report Status</text>
+<!-- P3 → User: Report Status (routed below P4 to avoid overlap) -->
+<path d="M440,325 L410,325 L410,380 L95,380 L95,154" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
+<rect x="212" y="373" width="76" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="250" y="384" text-anchor="middle" font-size="10" fill="#5D1A00">Report Status</text>
 
-<!-- User → P4: Post / Chat -->
-<path d="M73,154 L73,310 L168,310" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
-<rect x="28" y="218" width="52" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="54" y="229" text-anchor="middle" font-size="10" fill="#5D1A00">Post/Chat</text>
+<!-- User → P4: Post / Chat (routed directly to P4 left edge) -->
+<path d="M73,154 L73,310 L170,310" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
+<rect x="94" y="303" width="52" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="120" y="314" text-anchor="middle" font-size="10" fill="#5D1A00">Post/Chat</text>
 
-<!-- P4 → User: AI Reply -->
-<path d="M168,330 L63,330 L63,156" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
-<rect x="20" y="278" width="48" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="44" y="289" text-anchor="middle" font-size="10" fill="#5D1A00">AI Reply</text>
+<!-- P4 → User: AI Reply (routed from P4 left edge) -->
+<path d="M170,330 L63,330 L63,154" stroke="#8B4513" stroke-width="1.6" fill="none" marker-end="url(#ab)"/>
+<rect x="91" y="323" width="48" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="115" y="334" text-anchor="middle" font-size="10" fill="#5D1A00">AI Reply</text>
 
 <!-- RasPi → P1: Audio Stream -->
 <line x1="960" y1="128" x2="682" y2="128" stroke="#2E7D32" stroke-width="1.6" marker-end="url(#ag)"/>
@@ -158,8 +158,8 @@ svg { display:block; margin:0 auto; background:white; border-radius:12px;
 
 <!-- P3 → P5: Reports for Admin -->
 <line x1="550" y1="360" x2="550" y2="480" stroke="#C0392B" stroke-width="1.6" marker-end="url(#ar)"/>
-<rect x="556" y="408" width="76" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="594" y="419" text-anchor="middle" font-size="10" fill="#C0392B">Reports Data</text>
+<rect x="556" y="415" width="76" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="594" y="426" text-anchor="middle" font-size="10" fill="#C0392B">Reports Data</text>
 
 <!-- P4 → P5: Forum Data -->
 <path d="M280,360 L280,520 L428,520" stroke="#C0392B" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
@@ -167,14 +167,14 @@ svg { display:block; margin:0 auto; background:white; border-radius:12px;
 <text x="251" y="441" text-anchor="middle" font-size="10" fill="#C0392B">Forum Data</text>
 
 <!-- Admin → P5: Manage/Moderate -->
-<line x1="138" y1="562" x2="428" y2="530" stroke="#C0392B" stroke-width="1.6" marker-end="url(#ar)"/>
-<rect x="230" y="540" width="90" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="275" y="551" text-anchor="middle" font-size="10" fill="#C0392B">Manage/Moderate</text>
+<line x1="138" y1="550" x2="430" y2="530" stroke="#C0392B" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="235" y="530" width="90" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="280" y="541" text-anchor="middle" font-size="10" fill="#C0392B">Manage/Moderate</text>
 
-<!-- P5 → Admin: Analytics Report -->
-<path d="M428,535 L75,535 L75,586" stroke="#C0392B" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
-<rect x="200" y="523" width="80" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="240" y="534" text-anchor="middle" font-size="10" fill="#C0392B">Analytics Report</text>
+<!-- P5 → Admin: Analytics Report (Routed parallel to avoid cutting through Admin box) -->
+<line x1="430" y1="550" x2="138" y2="570" stroke="#C0392B" stroke-width="1.6" marker-end="url(#ar)"/>
+<rect x="240" y="550" width="80" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="280" y="561" text-anchor="middle" font-size="10" fill="#C0392B">Analytics Report</text>
 
 <!-- P1 ↔ D1 -->
 <line x1="280" y1="360" x2="232" y2="438" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
@@ -185,20 +185,40 @@ svg { display:block; margin:0 auto; background:white; border-radius:12px;
 <!-- P3 ↔ D2 -->
 <line x1="510" y1="360" x2="510" y2="438" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
 <line x1="524" y1="438" x2="524" y2="360" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
-<rect x="530" y="392" width="52" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="556" y="403" text-anchor="middle" font-size="10" fill="#7B5800">Reports</text>
+<rect x="445" y="392" width="52" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="471" y="403" text-anchor="middle" font-size="10" fill="#7B5800">Reports</text>
 
-<!-- P4 ↔ D3 -->
+<!-- P4 ↔ D3 (Offset labels to avoid overlapping intersections) -->
 <path d="M390" fill="none"/>
 <line x1="380" y1="348" x2="718" y2="438" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
 <line x1="718" y1="438" x2="380" y2="360" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
-<rect x="510" y="386" width="80" height="14" rx="2" fill="white" opacity="0.92"/>
-<text x="550" y="397" text-anchor="middle" font-size="10" fill="#7B5800">Forum/Chat/Notif</text>
+<rect x="390" y="344" width="80" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="430" y="355" text-anchor="middle" font-size="10" fill="#7B5800">Forum/Chat/Notif</text>
 
 <!-- P2 → D2: AI Results -->
 <path d="M820,360 L820,440 L682,440" stroke="#DAA520" stroke-width="1.5" fill="none" marker-end="url(#ad)"/>
 <rect x="720" y="428" width="56" height="14" rx="2" fill="white" opacity="0.92"/>
 <text x="748" y="439" text-anchor="middle" font-size="10" fill="#7B5800">AI Results</text>
+
+<!-- P2 → D3: AI Results (Image Flow) -->
+<line x1="820" y1="358" x2="820" y2="438" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
+<rect x="792" y="388" width="56" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="820" y="399" text-anchor="middle" font-size="10" fill="#7B5800">AI Results</text>
+
+<!-- D1 → P5: Users Data (Forum Data) -->
+<path d="M230,456 L230,486 L435,486" stroke="#DAA520" stroke-width="1.5" fill="none" marker-end="url(#ad)"/>
+<rect x="290" y="479" width="66" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="323" y="490" text-anchor="middle" font-size="10" fill="#7B5800">Forum Data</text>
+
+<!-- D2 → P5: Noise Reports Data (Graph Data Focus!) -->
+<line x1="470" y1="456" x2="470" y2="488" stroke="#DAA520" stroke-width="1.5" marker-end="url(#ad)"/>
+<rect x="430" y="463" width="80" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="470" y="474" text-anchor="middle" font-size="10" fill="#7B5800">Reports Data</text>
+
+<!-- D3 → P5: Forum & Chat Logs -->
+<path d="M850,456 L850,486 L665,486" stroke="#DAA520" stroke-width="1.5" fill="none" marker-end="url(#ad)"/>
+<rect x="720" y="479" width="60" height="14" rx="2" fill="white" opacity="0.92"/>
+<text x="750" y="490" text-anchor="middle" font-size="10" fill="#7B5800">Forum Data</text>
 
 <!-- ═══ LEGEND ═══ -->
 <rect x="20" y="640" width="1060" height="96" rx="8" fill="#F5F0E8" stroke="#E8DDD0" stroke-width="1"/>
